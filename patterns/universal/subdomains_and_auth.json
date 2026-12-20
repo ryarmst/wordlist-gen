@@ -1,0 +1,170 @@
+{
+  "default_techs": ["universal"],
+  "patterns": [
+    {
+      "id": "sub.name_env",
+      "context": "subdomain",
+      "category": "environment",
+      "style": "kebab",
+      "template": "{name|kebab}{sep:dns}{env}",
+      "base_weight": 0.98,
+      "min_tier": "small",
+      "description": "App name + environment subdomain/vhost",
+      "example": "someapp-staging"
+    },
+    {
+      "id": "sub.env_name",
+      "context": "subdomain",
+      "category": "environment",
+      "style": "kebab",
+      "template": "{env}{sep:dns}{name|kebab}",
+      "base_weight": 0.96,
+      "min_tier": "small",
+      "description": "Environment + app name subdomain",
+      "example": "dev-someapp"
+    },
+    {
+      "id": "sub.name_role",
+      "context": "subdomain",
+      "category": "service",
+      "style": "kebab",
+      "template": "{name|kebab}{sep:dns}{sub_role}",
+      "base_weight": 0.95,
+      "min_tier": "small",
+      "description": "App name + service role subdomain",
+      "example": "someapp-api"
+    },
+    {
+      "id": "sub.role_name",
+      "context": "subdomain",
+      "category": "service",
+      "style": "kebab",
+      "template": "{sub_role}{sep:dns}{name|kebab}",
+      "base_weight": 0.93,
+      "min_tier": "small",
+      "description": "Service role + app name subdomain",
+      "example": "admin-someapp"
+    },
+    {
+      "id": "sub.env_dot_name",
+      "context": "subdomain",
+      "category": "nested",
+      "style": "dot",
+      "template": "{env}.{name|kebab}",
+      "base_weight": 0.90,
+      "min_tier": "small",
+      "description": "Nested environment subdomain under app label",
+      "example": "staging.someapp"
+    },
+    {
+      "id": "sub.role_dot_name",
+      "context": "subdomain",
+      "category": "nested",
+      "style": "dot",
+      "template": "{sub_role}.{name|kebab}",
+      "base_weight": 0.89,
+      "min_tier": "small",
+      "description": "Nested role subdomain under app label",
+      "example": "api.someapp"
+    },
+    {
+      "id": "sub.name_env_role",
+      "context": "subdomain",
+      "category": "environment",
+      "style": "kebab",
+      "template": "{name|kebab}-{sub_role}-{env}",
+      "base_weight": 0.84,
+      "min_tier": "medium",
+      "description": "App + service role + environment subdomain",
+      "example": "someapp-api-staging"
+    },
+    {
+      "id": "sub.name_region",
+      "context": "subdomain",
+      "category": "region",
+      "style": "kebab",
+      "template": "{name|kebab}-{region}",
+      "base_weight": 0.82,
+      "min_tier": "medium",
+      "description": "Regional deployment subdomain",
+      "example": "someapp-eu"
+    },
+    {
+      "id": "sub.name_copy",
+      "context": "subdomain",
+      "category": "version",
+      "style": "kebab",
+      "template": "{name|kebab}{sep:dns}{copy:short}",
+      "base_weight": 0.80,
+      "min_tier": "medium",
+      "description": "Versioned or numbered app host",
+      "example": "someapp-v2"
+    },
+    {
+      "id": "auth.user.name_role_snake",
+      "context": "auth",
+      "category": "username",
+      "style": "snake",
+      "template": "{name|snake}_{auth_role}",
+      "base_weight": 0.97,
+      "min_tier": "small",
+      "description": "App-specific service/admin username (snake_case)",
+      "example": "someapp_admin"
+    },
+    {
+      "id": "auth.user.role_name_snake",
+      "context": "auth",
+      "category": "username",
+      "style": "snake",
+      "template": "{auth_role}_{name|snake}",
+      "base_weight": 0.94,
+      "min_tier": "small",
+      "description": "Role-prefixed service account username",
+      "example": "svc_someapp"
+    },
+    {
+      "id": "auth.user.name_role_kebab",
+      "context": "auth",
+      "category": "username",
+      "style": "kebab",
+      "template": "{name|kebab}-{auth_role}",
+      "base_weight": 0.90,
+      "min_tier": "small",
+      "description": "Kebab-case app service account username",
+      "example": "someapp-svc"
+    },
+    {
+      "id": "auth.user.name_role_compact",
+      "context": "auth",
+      "category": "username",
+      "style": "flat",
+      "template": "{name|compact}{auth_role}",
+      "base_weight": 0.91,
+      "min_tier": "small",
+      "description": "Concatenated app + role username",
+      "example": "someappadmin"
+    },
+    {
+      "id": "auth.user.role_dot_name",
+      "context": "auth",
+      "category": "username",
+      "style": "dot",
+      "template": "{auth_role}.{name|compact}",
+      "base_weight": 0.85,
+      "min_tier": "medium",
+      "description": "Dot-separated service username",
+      "example": "admin.someapp"
+    },
+    {
+      "id": "auth.user.name_env",
+      "context": "auth",
+      "category": "username",
+      "style": "snake",
+      "template": "{name|snake}_{env}",
+      "base_weight": 0.84,
+      "min_tier": "medium",
+      "description": "Environment-specific app account",
+      "example": "someapp_staging"
+    }
+  ]
+}

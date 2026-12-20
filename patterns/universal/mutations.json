@@ -1,0 +1,115 @@
+{
+  "default_techs": ["universal"],
+  "patterns": [
+    {
+      "id": "mutate.path.bak_suffix",
+      "context": "path",
+      "category": "mutation",
+      "style": "any",
+      "template": "{dir_prefix}{filename}{bak_suffix}",
+      "base_weight": 0.99,
+      "min_tier": "small",
+      "description": "Append backup/editor suffix to discovered file",
+      "example": "admin/export_apple.php.bak"
+    },
+    {
+      "id": "mutate.path.vim_swp",
+      "context": "path",
+      "category": "mutation",
+      "style": "any",
+      "template": "{dir_prefix}.{filename}.swp",
+      "base_weight": 0.94,
+      "min_tier": "small",
+      "description": "Vim swap file for discovered path",
+      "example": "admin/.export_apple.php.swp"
+    },
+    {
+      "id": "mutate.path.stem_copy_ext",
+      "context": "path",
+      "category": "mutation",
+      "style": "any",
+      "template": "{dir_prefix}{stem}{sep:file}{copy}.{orig_ext}",
+      "base_weight": 0.95,
+      "min_tier": "small",
+      "description": "Insert copy/version tag before original file extension",
+      "example": "admin/export_apple_old.php"
+    },
+    {
+      "id": "mutate.path.stem_date_ext",
+      "context": "path",
+      "category": "mutation",
+      "style": "any",
+      "template": "{dir_prefix}{stem}{sep:file}{date:ymd}.{orig_ext}",
+      "base_weight": 0.86,
+      "min_tier": "medium",
+      "description": "Insert date stamp before original file extension",
+      "example": "admin/export_apple_20261220.php"
+    },
+    {
+      "id": "mutate.path.stem_year_ext",
+      "context": "path",
+      "category": "mutation",
+      "style": "any",
+      "template": "{dir_prefix}{stem}{sep:file}{date:year}.{orig_ext}",
+      "base_weight": 0.89,
+      "min_tier": "small",
+      "description": "Insert year stamp before original file extension",
+      "example": "admin/export_apple_2026.php"
+    },
+    {
+      "id": "mutate.path.stem_archive",
+      "context": "path",
+      "category": "mutation",
+      "style": "any",
+      "template": "{dir_prefix}{stem}.{archive_ext}",
+      "base_weight": 0.88,
+      "min_tier": "small",
+      "description": "Archive version of discovered file stem",
+      "example": "admin/export_apple.zip"
+    },
+    {
+      "id": "mutate.path.filename_archive",
+      "context": "path",
+      "category": "mutation",
+      "style": "any",
+      "template": "{dir_prefix}{filename}.{archive_ext}",
+      "base_weight": 0.85,
+      "min_tier": "medium",
+      "description": "Compressed archive of exact discovered filename",
+      "example": "admin/export_apple.php.gz"
+    },
+    {
+      "id": "mutate.path.prefix_copy",
+      "context": "path",
+      "category": "mutation",
+      "style": "any",
+      "template": "{dir_prefix}{copy:short}{sep:file}{filename}",
+      "base_weight": 0.84,
+      "min_tier": "medium",
+      "description": "Prefix copy/old tag onto discovered filename",
+      "example": "admin/old_export_apple.php"
+    },
+    {
+      "id": "mutate.path.stem_bak_ext",
+      "context": "path",
+      "category": "mutation",
+      "style": "any",
+      "template": "{dir_prefix}{stem}.{bak_ext}",
+      "base_weight": 0.90,
+      "min_tier": "small",
+      "description": "Replace original extension with backup extension",
+      "example": "admin/export_apple.bak"
+    },
+    {
+      "id": "mutate.path.dir_archive",
+      "context": "path",
+      "category": "mutation",
+      "style": "any",
+      "template": "{dir}.{archive_ext}",
+      "base_weight": 0.86,
+      "min_tier": "small",
+      "description": "Archive named after discovered parent directory",
+      "example": "admin.zip"
+    }
+  ]
+}

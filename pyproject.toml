@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wordlist-gen"
+version = "0.1.0"
+description = "Target-specific, weighted pattern wordlist generator with interactive TUI and scriptable CLI"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+wordlist-gen = "wordlist_gen.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

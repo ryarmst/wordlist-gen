@@ -1,0 +1,17 @@
+# Compiled local SQLite database & generated outputs
+data/
+rendered/
+*.db
+*.db-wal
+*.db-shm
+
+# Python & tooling artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+.env
+.DS_Store

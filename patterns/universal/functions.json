@@ -1,0 +1,269 @@
+{
+  "default_techs": ["universal"],
+  "patterns": [
+    {
+      "id": "func.snake.verb_obj",
+      "context": "function",
+      "category": "rpc",
+      "style": "snake",
+      "template": "{verb|snake}_{obj|snake}",
+      "base_weight": 0.99,
+      "min_tier": "small",
+      "description": "Snake-case verb + singular object action name",
+      "example": "get_apple"
+    },
+    {
+      "id": "func.snake.verb_objs",
+      "context": "function",
+      "category": "rpc",
+      "style": "snake",
+      "template": "{verb:read|snake}_{obj|plural|snake}",
+      "base_weight": 0.95,
+      "min_tier": "small",
+      "description": "Snake-case read/list verb + plural object",
+      "example": "list_apples"
+    },
+    {
+      "id": "func.camel.verb_obj",
+      "context": "function",
+      "category": "rpc",
+      "style": "camel",
+      "template": "{verb|camel}{obj|pascal}",
+      "base_weight": 0.98,
+      "min_tier": "small",
+      "description": "CamelCase verb + PascalCase singular object",
+      "example": "getApple"
+    },
+    {
+      "id": "func.camel.verb_objs",
+      "context": "function",
+      "category": "rpc",
+      "style": "camel",
+      "template": "{verb:read|camel}{obj|plural|pascal}",
+      "base_weight": 0.94,
+      "min_tier": "small",
+      "description": "CamelCase read verb + PascalCase plural object",
+      "example": "listApples"
+    },
+    {
+      "id": "func.pascal.verb_obj",
+      "context": "function",
+      "category": "rpc",
+      "style": "pascal",
+      "template": "{verb|pascal}{obj|pascal}",
+      "base_weight": 0.94,
+      "min_tier": "small",
+      "description": "PascalCase verb + object method/handler name",
+      "example": "GetApple"
+    },
+    {
+      "id": "func.pascal.verb_objs",
+      "context": "function",
+      "category": "rpc",
+      "style": "pascal",
+      "template": "{verb:read|pascal}{obj|plural|pascal}",
+      "base_weight": 0.90,
+      "min_tier": "small",
+      "description": "PascalCase read verb + plural object",
+      "example": "ListApples"
+    },
+    {
+      "id": "func.kebab.verb_obj",
+      "context": "function",
+      "category": "rpc",
+      "style": "kebab",
+      "template": "{verb|kebab}-{obj|kebab}",
+      "base_weight": 0.90,
+      "min_tier": "small",
+      "description": "Kebab-case verb + object action",
+      "example": "get-apple"
+    },
+    {
+      "id": "func.kebab.verb_objs",
+      "context": "function",
+      "category": "rpc",
+      "style": "kebab",
+      "template": "{verb:read|kebab}-{obj|plural|kebab}",
+      "base_weight": 0.85,
+      "min_tier": "medium",
+      "description": "Kebab-case read verb + plural object",
+      "example": "list-apples"
+    },
+    {
+      "id": "func.snake.obj_verb",
+      "context": "function",
+      "category": "rpc",
+      "style": "snake",
+      "template": "{obj|snake}_{verb|snake}",
+      "base_weight": 0.91,
+      "min_tier": "small",
+      "description": "Object-first snake_case action",
+      "example": "apple_delete"
+    },
+    {
+      "id": "func.dot.obj_verb",
+      "context": "function",
+      "category": "rpc",
+      "style": "dot",
+      "template": "{obj|lower}.{verb|lower}",
+      "base_weight": 0.89,
+      "min_tier": "small",
+      "description": "Dot-namespaced RPC method (JSON-RPC / XML-RPC)",
+      "example": "apple.delete"
+    },
+    {
+      "id": "func.dot.objs_verb",
+      "context": "function",
+      "category": "rpc",
+      "style": "dot",
+      "template": "{obj|plural|lower}.{verb|lower}",
+      "base_weight": 0.85,
+      "min_tier": "medium",
+      "description": "Plural dot-namespaced RPC method",
+      "example": "apples.list"
+    },
+    {
+      "id": "func.snake.verb_obj_suffix",
+      "context": "function",
+      "category": "rpc",
+      "style": "snake",
+      "template": "{verb:crud|snake}_{obj|snake}_{func_suffix|snake}",
+      "base_weight": 0.86,
+      "min_tier": "small",
+      "description": "Snake-case verb + object + detail/by_id/list suffix",
+      "example": "get_apple_by_id"
+    },
+    {
+      "id": "func.camel.verb_obj_suffix",
+      "context": "function",
+      "category": "rpc",
+      "style": "camel",
+      "template": "{verb:crud|camel}{obj|pascal}{func_suffix|pascal}",
+      "base_weight": 0.85,
+      "min_tier": "small",
+      "description": "CamelCase verb + object + detail/ById/List suffix",
+      "example": "getAppleById"
+    },
+    {
+      "id": "func.snake.prefix_verb_obj",
+      "context": "function",
+      "category": "admin-rpc",
+      "style": "snake",
+      "template": "{func_prefix|snake}_{verb:crud|snake}_{obj|snake}",
+      "base_weight": 0.84,
+      "min_tier": "medium",
+      "description": "Prefixed handler (ajax/admin/bulk) + verb + object",
+      "example": "admin_delete_apple"
+    },
+    {
+      "id": "func.snake.admin_verb_obj",
+      "context": "function",
+      "category": "admin-rpc",
+      "style": "snake",
+      "template": "{verb:admin|snake}_{obj|snake}",
+      "base_weight": 0.88,
+      "min_tier": "small",
+      "description": "Privileged/admin verb + object in snake_case",
+      "example": "approve_apple"
+    },
+    {
+      "id": "func.camel.admin_verb_obj",
+      "context": "function",
+      "category": "admin-rpc",
+      "style": "camel",
+      "template": "{verb:admin|camel}{obj|pascal}",
+      "base_weight": 0.87,
+      "min_tier": "small",
+      "description": "Privileged/admin verb + object in camelCase",
+      "example": "approveApple"
+    },
+    {
+      "id": "func.snake.transfer_objs",
+      "context": "function",
+      "category": "transfer",
+      "style": "snake",
+      "template": "{verb:transfer|snake}_{obj|plural|snake}",
+      "base_weight": 0.88,
+      "min_tier": "small",
+      "description": "Bulk transfer/export/import action on plural object",
+      "example": "export_apples"
+    },
+    {
+      "id": "func.camel.transfer_objs",
+      "context": "function",
+      "category": "transfer",
+      "style": "camel",
+      "template": "{verb:transfer|camel}{obj|plural|pascal}",
+      "base_weight": 0.86,
+      "min_tier": "small",
+      "description": "CamelCase export/import/download on plural object",
+      "example": "exportApples"
+    },
+    {
+      "id": "func.snake.obj_suffix",
+      "context": "function",
+      "category": "rpc",
+      "style": "snake",
+      "template": "{obj|snake}_{func_suffix|snake}",
+      "base_weight": 0.85,
+      "min_tier": "small",
+      "description": "Object + handler/info/list suffix",
+      "example": "apple_details"
+    },
+    {
+      "id": "func.flat.verb_obj",
+      "context": "function",
+      "category": "rpc",
+      "style": "flat",
+      "template": "{verb:crud|compact}{obj|compact}",
+      "base_weight": 0.78,
+      "min_tier": "medium",
+      "description": "Flat lowercase concatenated verb + object",
+      "example": "getapple"
+    },
+    {
+      "id": "func.slash.obj_verb",
+      "context": "function",
+      "category": "rpc",
+      "style": "any",
+      "template": "{obj|kebab}/{verb|kebab}",
+      "base_weight": 0.82,
+      "min_tier": "medium",
+      "description": "Path-style controller/action value",
+      "example": "apple/delete"
+    },
+    {
+      "id": "func.snake.script_ext",
+      "context": "function",
+      "category": "script-func",
+      "style": "snake",
+      "template": "{verb|snake}_{obj|snake}.{tech_ext}",
+      "base_weight": 0.89,
+      "min_tier": "small",
+      "description": "Script-backed function parameter (e.g. ?function=get_apple.php)",
+      "example": "get_apple.php"
+    },
+    {
+      "id": "func.camel.script_ext",
+      "context": "function",
+      "category": "script-func",
+      "style": "camel",
+      "template": "{verb|camel}{obj|pascal}.{tech_ext}",
+      "base_weight": 0.84,
+      "min_tier": "medium",
+      "description": "CamelCase script-backed function parameter",
+      "example": "getApple.jsp"
+    },
+    {
+      "id": "func.pascal.script_ext",
+      "context": "function",
+      "category": "script-func",
+      "style": "pascal",
+      "template": "{verb|pascal}{obj|pascal}.{tech_ext}",
+      "base_weight": 0.84,
+      "min_tier": "medium",
+      "description": "PascalCase script-backed function parameter",
+      "example": "GetApple.aspx"
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "technologies": [
+    {
+      "slug": "universal",
+      "category": "universal",
+      "case_sensitive": false,
+      "default_style": "any",
+      "implies": [],
+      "description": "Always active across all web application targets"
+    },
+    {
+      "slug": "php",
+      "category": "language",
+      "case_sensitive": false,
+      "default_style": "snake",
+      "implies": [],
+      "description": "PHP scripts, handlers, backups, and editor swap files"
+    },
+    {
+      "slug": "wordpress",
+      "category": "cms",
+      "case_sensitive": false,
+      "default_style": "snake",
+      "implies": ["php", "mysql"],
+      "description": "WordPress configs, themes, plugins, uploads, and AJAX actions"
+    },
+    {
+      "slug": "drupal",
+      "category": "cms",
+      "case_sensitive": false,
+      "default_style": "snake",
+      "implies": ["php"],
+      "description": "Drupal multisite settings, modules, and backup exports"
+    },
+    {
+      "slug": "laravel",
+      "category": "framework",
+      "case_sensitive": false,
+      "default_style": "snake",
+      "implies": ["php"],
+      "description": "Laravel env variants, storage exports, and route conventions"
+    },
+    {
+      "slug": "windows",
+      "category": "server",
+      "case_sensitive": false,
+      "default_style": "pascal",
+      "implies": [],
+      "description": "Windows Explorer copy naming and server artifacts"
+    },
+    {
+      "slug": "iis-asp",
+      "category": "server",
+      "case_sensitive": false,
+      "default_style": "pascal",
+      "implies": ["windows"],
+      "description": "IIS / ASP.NET WebForms, ASMX/ASHX handlers, and web.config transforms"
+    },
+    {
+      "slug": "java",
+      "category": "language",
+      "case_sensitive": true,
+      "default_style": "camel",
+      "implies": [],
+      "description": "Java EE / Servlets, WAR/JAR archives, JSP/Struts actions"
+    },
+    {
+      "slug": "spring",
+      "category": "framework",
+      "case_sensitive": true,
+      "default_style": "camel",
+      "implies": ["java"],
+      "description": "Spring Boot profiles, YAML/properties configs, and REST controllers"
+    },
+    {
+      "slug": "tomcat",
+      "category": "server",
+      "case_sensitive": true,
+      "default_style": "camel",
+      "implies": ["java"],
+      "description": "Apache Tomcat WAR deployments and context XML artifacts"
+    },
+    {
+      "slug": "aem",
+      "category": "cms",
+      "case_sensitive": true,
+      "default_style": "camel",
+      "implies": ["java"],
+      "description": "Adobe Experience Manager content nodes, selectors, and Sling servlets"
+    },
+    {
+      "slug": "node",
+      "category": "language",
+      "case_sensitive": false,
+      "default_style": "camel",
+      "implies": [],
+      "description": "Node.js / Express / JS bundles, sourcemaps, and env files"
+    },
+    {
+      "slug": "nextjs",
+      "category": "framework",
+      "case_sensitive": false,
+      "default_style": "camel",
+      "implies": ["node"],
+      "description": "Next.js API routes, build manifests, and env overrides"
+    },
+    {
+      "slug": "python",
+      "category": "language",
+      "case_sensitive": false,
+      "default_style": "snake",
+      "implies": [],
+      "description": "Python WSGI/ASGI apps, config modules, and script exports"
+    },
+    {
+      "slug": "django",
+      "category": "framework",
+      "case_sensitive": false,
+      "default_style": "snake",
+      "implies": ["python"],
+      "description": "Django settings variants, fixtures, and admin/API endpoints"
+    },
+    {
+      "slug": "rails",
+      "category": "framework",
+      "case_sensitive": false,
+      "default_style": "snake",
+      "implies": [],
+      "description": "Ruby on Rails RESTful routes, YAML configs, and credentials"
+    },
+    {
+      "slug": "coldfusion",
+      "category": "language",
+      "case_sensitive": false,
+      "default_style": "snake",
+      "implies": [],
+      "description": "Adobe ColdFusion / Lucee CFM templates and CFC RPC components"
+    },
+    {
+      "slug": "go",
+      "category": "language",
+      "case_sensitive": false,
+      "default_style": "camel",
+      "implies": [],
+      "description": "Go HTTP/gRPC services, config files, and debug endpoints"
+    },
+    {
+      "slug": "graphql",
+      "category": "api",
+      "case_sensitive": true,
+      "default_style": "camel",
+      "implies": [],
+      "description": "GraphQL query, mutation, input, and edge naming conventions"
+    },
+    {
+      "slug": "k8s",
+      "category": "infra",
+      "case_sensitive": false,
+      "default_style": "kebab",
+      "implies": [],
+      "description": "Kubernetes manifests, Helm values, secrets, and service names"
+    },
+    {
+      "slug": "salesforce",
+      "category": "enterprise",
+      "case_sensitive": true,
+      "default_style": "pascal",
+      "implies": [],
+      "description": "Salesforce Apex controllers, Aura actions, and custom SObjects"
+    },
+    {
+      "slug": "mysql",
+      "category": "db",
+      "case_sensitive": false,
+      "default_style": "snake",
+      "implies": [],
+      "description": "MySQL / MariaDB dump and backup naming conventions"
+    },
+    {
+      "slug": "postgres",
+      "category": "db",
+      "case_sensitive": false,
+      "default_style": "snake",
+      "implies": [],
+      "description": "PostgreSQL pg_dump custom, SQL, and tar backup naming"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "default_techs": ["universal"],
+  "patterns": [
+    {
+      "id": "param.snake.obj_suffix",
+      "context": "param",
+      "category": "identifier",
+      "style": "snake",
+      "template": "{obj|snake}_{param_suffix|snake}",
+      "base_weight": 0.99,
+      "min_tier": "small",
+      "description": "Snake-case object + field/identifier suffix",
+      "example": "apple_id"
+    },
+    {
+      "id": "param.camel.obj_suffix",
+      "context": "param",
+      "category": "identifier",
+      "style": "camel",
+      "template": "{obj|camel}{param_suffix|pascal}",
+      "base_weight": 0.97,
+      "min_tier": "small",
+      "description": "CamelCase object + field/identifier suffix",
+      "example": "appleId"
+    },
+    {
+      "id": "param.pascal.obj_suffix",
+      "context": "param",
+      "category": "identifier",
+      "style": "pascal",
+      "template": "{obj|pascal}{param_suffix|pascal}",
+      "base_weight": 0.88,
+      "min_tier": "medium",
+      "description": "PascalCase object parameter (ASP.NET / SOAP / C# JSON)",
+      "example": "AppleId"
+    },
+    {
+      "id": "param.kebab.obj_suffix",
+      "context": "param",
+      "category": "identifier",
+      "style": "kebab",
+      "template": "{obj|kebab}-{param_suffix|kebab}",
+      "base_weight": 0.84,
+      "min_tier": "medium",
+      "description": "Kebab-case object header/query parameter",
+      "example": "apple-id"
+    },
+    {
+      "id": "param.snake.prefix_obj",
+      "context": "param",
+      "category": "filter",
+      "style": "snake",
+      "template": "{param_prefix|snake}_{obj|snake}",
+      "base_weight": 0.93,
+      "min_tier": "small",
+      "description": "Prefixed snake_case selector/filter parameter",
+      "example": "selected_apple"
+    },
+    {
+      "id": "param.camel.prefix_obj",
+      "context": "param",
+      "category": "filter",
+      "style": "camel",
+      "template": "{param_prefix|camel}{obj|pascal}",
+      "base_weight": 0.91,
+      "min_tier": "small",
+      "description": "Prefixed camelCase selector/filter parameter",
+      "example": "selectedApple"
+    },
+    {
+      "id": "param.snake.prefix_objs",
+      "context": "param",
+      "category": "filter",
+      "style": "snake",
+      "template": "{param_prefix|snake}_{obj|plural|snake}",
+      "base_weight": 0.87,
+      "min_tier": "small",
+      "description": "Prefixed plural parameter (include_apples, filter_apples)",
+      "example": "include_apples"
+    },
+    {
+      "id": "param.camel.prefix_objs",
+      "context": "param",
+      "category": "filter",
+      "style": "camel",
+      "template": "{param_prefix|camel}{obj|plural|pascal}",
+      "base_weight": 0.85,
+      "min_tier": "medium",
+      "description": "CamelCase prefixed plural parameter",
+      "example": "includeApples"
+    },
+    {
+      "id": "param.dot.obj_suffix",
+      "context": "param",
+      "category": "nested",
+      "style": "dot",
+      "template": "{obj|lower}.{param_suffix|lower}",
+      "base_weight": 0.86,
+      "min_tier": "medium",
+      "description": "Dot-notation nested object binding parameter (Spring/Struts/ORM)",
+      "example": "apple.id"
+    },
+    {
+      "id": "param.bracket.obj_suffix",
+      "context": "param",
+      "category": "nested",
+      "style": "any",
+      "template": "{obj|snake}[{param_suffix|snake}]",
+      "base_weight": 0.85,
+      "min_tier": "medium",
+      "description": "Bracket-notation nested parameter (PHP/Rails/QS)",
+      "example": "apple[id]"
+    },
+    {
+      "id": "param.direct.obj_singular",
+      "context": "param",
+      "category": "direct",
+      "style": "any",
+      "template": "{obj|snake}",
+      "base_weight": 0.94,
+      "min_tier": "small",
+      "description": "Direct singular object parameter name",
+      "example": "apple"
+    },
+    {
+      "id": "param.direct.obj_plural",
+      "context": "param",
+      "category": "direct",
+      "style": "any",
+      "template": "{obj|plural|snake}",
+      "base_weight": 0.90,
+      "min_tier": "small",
+      "description": "Direct plural object parameter name",
+      "example": "apples"
+    }
+  ]
+}

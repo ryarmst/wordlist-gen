@@ -1,0 +1,181 @@
+{
+  "default_techs": ["universal"],
+  "patterns": [
+    {
+      "id": "api.rest.objs",
+      "context": "api",
+      "category": "rest",
+      "style": "kebab",
+      "template": "api/{obj|plural|kebab}",
+      "base_weight": 0.99,
+      "min_tier": "small",
+      "description": "REST collection endpoint for domain object",
+      "example": "api/apples"
+    },
+    {
+      "id": "api.rest.ver_objs",
+      "context": "api",
+      "category": "rest",
+      "style": "kebab",
+      "template": "api/{api_ver}/{obj|plural|kebab}",
+      "base_weight": 0.97,
+      "min_tier": "small",
+      "description": "Versioned REST collection endpoint",
+      "example": "api/v1/apples"
+    },
+    {
+      "id": "api.rest.ver_obj_singular",
+      "context": "api",
+      "category": "rest",
+      "style": "kebab",
+      "template": "api/{api_ver}/{obj|kebab}",
+      "base_weight": 0.92,
+      "min_tier": "small",
+      "description": "Versioned REST singular resource endpoint",
+      "example": "api/v1/apple"
+    },
+    {
+      "id": "api.rest.objs_action",
+      "context": "api",
+      "category": "rest",
+      "style": "kebab",
+      "template": "api/{obj|plural|kebab}/{verb:action|kebab}",
+      "base_weight": 0.95,
+      "min_tier": "small",
+      "description": "REST collection sub-action endpoint",
+      "example": "api/apples/export"
+    },
+    {
+      "id": "api.rest.ver_objs_action",
+      "context": "api",
+      "category": "rest",
+      "style": "kebab",
+      "template": "api/{api_ver}/{obj|plural|kebab}/{verb:action|kebab}",
+      "base_weight": 0.93,
+      "min_tier": "small",
+      "description": "Versioned REST sub-action endpoint",
+      "example": "api/v1/apples/approve"
+    },
+    {
+      "id": "api.rest.obj_action",
+      "context": "api",
+      "category": "rest",
+      "style": "kebab",
+      "template": "api/{obj|kebab}/{verb:action|kebab}",
+      "base_weight": 0.89,
+      "min_tier": "small",
+      "description": "Singular REST object sub-action",
+      "example": "api/apple/delete"
+    },
+    {
+      "id": "api.rpc.snake",
+      "context": "api",
+      "category": "rpc",
+      "style": "snake",
+      "template": "api/{verb|snake}_{obj|snake}",
+      "base_weight": 0.93,
+      "min_tier": "small",
+      "description": "RPC-style snake_case API route",
+      "example": "api/get_apple"
+    },
+    {
+      "id": "api.rpc.camel",
+      "context": "api",
+      "category": "rpc",
+      "style": "camel",
+      "template": "api/{verb|camel}{obj|pascal}",
+      "base_weight": 0.92,
+      "min_tier": "small",
+      "description": "RPC-style camelCase API route",
+      "example": "api/getApple"
+    },
+    {
+      "id": "api.rpc.ver_camel",
+      "context": "api",
+      "category": "rpc",
+      "style": "camel",
+      "template": "api/{api_ver}/{verb:crud|camel}{obj|pascal}",
+      "base_weight": 0.86,
+      "min_tier": "medium",
+      "description": "Versioned RPC camelCase route",
+      "example": "api/v1/deleteApple"
+    },
+    {
+      "id": "api.admin.objs",
+      "context": "api",
+      "category": "admin-api",
+      "style": "kebab",
+      "template": "admin/api/{obj|plural|kebab}",
+      "base_weight": 0.91,
+      "min_tier": "small",
+      "description": "Admin API collection route",
+      "example": "admin/api/apples"
+    },
+    {
+      "id": "api.admin.objs_action",
+      "context": "api",
+      "category": "admin-api",
+      "style": "kebab",
+      "template": "admin/api/{obj|plural|kebab}/{verb:admin|kebab}",
+      "base_weight": 0.88,
+      "min_tier": "medium",
+      "description": "Admin API privileged action on object",
+      "example": "admin/api/apples/purge"
+    },
+    {
+      "id": "api.internal.objs",
+      "context": "api",
+      "category": "internal-api",
+      "style": "kebab",
+      "template": "internal/api/{obj|plural|kebab}",
+      "base_weight": 0.87,
+      "min_tier": "small",
+      "description": "Internal API endpoint for domain object",
+      "example": "internal/api/apples"
+    },
+    {
+      "id": "api.app_scoped.objs",
+      "context": "api",
+      "category": "rest",
+      "style": "kebab",
+      "template": "{name}/api/{api_ver}/{obj|plural|kebab}",
+      "base_weight": 0.88,
+      "min_tier": "small",
+      "description": "App-context-prefixed versioned REST endpoint",
+      "example": "acme/api/v1/apples"
+    },
+    {
+      "id": "api.ver_direct.objs",
+      "context": "api",
+      "category": "rest",
+      "style": "kebab",
+      "template": "{api_ver}/{obj|plural|kebab}/{verb:action|kebab}",
+      "base_weight": 0.85,
+      "min_tier": "medium",
+      "description": "Root versioned REST sub-action (no /api prefix)",
+      "example": "v1/apples/export"
+    },
+    {
+      "id": "api.ajax.snake",
+      "context": "api",
+      "category": "ajax",
+      "style": "snake",
+      "template": "ajax/{verb|snake}_{obj|snake}",
+      "base_weight": 0.86,
+      "min_tier": "medium",
+      "description": "AJAX handler endpoint for object action",
+      "example": "ajax/load_apple"
+    },
+    {
+      "id": "api.rpc.script_ext",
+      "context": "api",
+      "category": "rpc",
+      "style": "snake",
+      "template": "api/{verb|snake}_{obj|snake}.{tech_ext}",
+      "base_weight": 0.90,
+      "min_tier": "small",
+      "description": "Script-backed API route for object action",
+      "example": "api/get_apple.php"
+    }
+  ]
+}

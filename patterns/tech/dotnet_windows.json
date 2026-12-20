@@ -1,0 +1,136 @@
+{
+  "patterns": [
+    {
+      "id": "tech.windows.mutate.explorer_copy",
+      "context": "path",
+      "category": "mutation",
+      "style": "any",
+      "template": "{dir_prefix}{stem}{copy:win}.{orig_ext}",
+      "base_weight": 0.95,
+      "min_tier": "small",
+      "techs": [{"slug": "windows", "boost": 1.12}],
+      "description": "Windows Explorer copy naming of discovered file",
+      "example": "admin/ExportApple - Copy.aspx"
+    },
+    {
+      "id": "tech.iis.path.web_config_transform",
+      "context": "path",
+      "category": "config",
+      "style": "pascal",
+      "template": "Web.{name|pascal}.config{bak_suffix?}",
+      "base_weight": 0.96,
+      "min_tier": "small",
+      "techs": [{"slug": "iis-asp", "boost": 1.15}],
+      "description": "ASP.NET Web.config build transform and backup",
+      "example": "Web.Someapp.config.bak"
+    },
+    {
+      "id": "tech.iis.path.appsettings",
+      "context": "path",
+      "category": "config",
+      "style": "pascal",
+      "template": "appsettings.{name|pascal}.json{bak_suffix?}",
+      "base_weight": 0.95,
+      "min_tier": "small",
+      "techs": ["iis-asp"],
+      "description": "ASP.NET Core environment appsettings JSON",
+      "example": "appsettings.Someapp.json"
+    },
+    {
+      "id": "tech.iis.path.config_bak",
+      "context": "path",
+      "category": "backup",
+      "style": "pascal",
+      "template": "{name|pascal}.config{bak_suffix}",
+      "base_weight": 0.91,
+      "min_tier": "small",
+      "techs": ["iis-asp"],
+      "description": "Backup of app-specific .NET config file",
+      "example": "Someapp.config.bak"
+    },
+    {
+      "id": "tech.iis.path.copy_aspx",
+      "context": "path",
+      "category": "backup",
+      "style": "pascal",
+      "template": "{name|pascal}{copy:win}.aspx",
+      "base_weight": 0.86,
+      "min_tier": "medium",
+      "techs": ["iis-asp"],
+      "description": "Windows copy of app-named ASPX page",
+      "example": "Someapp - Copy.aspx"
+    },
+    {
+      "id": "tech.iis.path.dll",
+      "context": "path",
+      "category": "artifact",
+      "style": "pascal",
+      "template": "bin/{name|pascal}.dll",
+      "base_weight": 0.90,
+      "min_tier": "small",
+      "techs": ["iis-asp"],
+      "description": "Compiled .NET assembly named after app",
+      "example": "bin/Someapp.dll"
+    },
+    {
+      "id": "tech.iis.func.aspx_handler",
+      "context": "function",
+      "category": "script-func",
+      "style": "pascal",
+      "template": "{verb|pascal}{obj|pascal}.{tech_ext}",
+      "base_weight": 0.98,
+      "min_tier": "small",
+      "techs": [{"slug": "iis-asp", "boost": 1.18}],
+      "description": "ASP.NET PascalCase page/handler (GetApple.aspx, DownloadApple.ashx)",
+      "example": "GetApple.aspx"
+    },
+    {
+      "id": "tech.iis.func.service_asmx",
+      "context": "function",
+      "category": "soap",
+      "style": "pascal",
+      "template": "{obj|pascal}Service.asmx",
+      "base_weight": 0.95,
+      "min_tier": "small",
+      "techs": ["iis-asp"],
+      "description": "ASP.NET SOAP ASMX service named after domain object",
+      "example": "AppleService.asmx"
+    },
+    {
+      "id": "tech.iis.func.handler_ashx",
+      "context": "function",
+      "category": "handler",
+      "style": "pascal",
+      "template": "{obj|pascal}Handler.ashx",
+      "base_weight": 0.93,
+      "min_tier": "small",
+      "techs": ["iis-asp"],
+      "description": "ASP.NET generic ASHX handler for domain object",
+      "example": "AppleHandler.ashx"
+    },
+    {
+      "id": "tech.iis.api.mvc_route",
+      "context": "api",
+      "category": "mvc",
+      "style": "pascal",
+      "template": "{obj|pascal}/{verb|pascal}",
+      "base_weight": 0.93,
+      "min_tier": "small",
+      "techs": ["iis-asp"],
+      "description": "ASP.NET MVC Controller/Action route",
+      "example": "Apple/Export"
+    },
+    {
+      "id": "tech.iis.api.asmx_method",
+      "context": "api",
+      "category": "soap",
+      "style": "pascal",
+      "template": "{obj|pascal}Service.asmx/{verb:crud|pascal}{obj|pascal}",
+      "base_weight": 0.90,
+      "min_tier": "medium",
+      "techs": ["iis-asp"],
+      "description": "ASMX SOAP method endpoint",
+      "example": "AppleService.asmx/GetApple"
+    }
+  ]
+}
