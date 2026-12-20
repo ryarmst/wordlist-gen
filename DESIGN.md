@@ -74,8 +74,10 @@ flowchart LR
 
 ### 3.1 Input, Name/Object Expansion & Discovered-Path Mutation (`names.py`)
 
-#### App Names (`--name`, fills `{name}`)
-Users supply one or more app/service names (e.g., `--name "Acme Billing Portal" --name payhub`). The expander derives **weighted variants**:
+#### App Names & Domains (`--name`, fills `{name}`)
+Users supply one or more app/service names or domains (e.g., `--name "Acme Billing Portal"`, `--name acme.com`, `--name app.acme.com`).
+- **Domain-aware expansion:** Host/domain inputs automatically emit real-world backup archive forms (`app.acme.com`, `acme.com`, `acme_com`, `acme-com`, `acmecom`) alongside core tokens (`acme`, `app`, `app-acme`). TLD-bearing variants are tagged `is_domain_form=True` so they rank highly for `path` backups/configs/logs while being automatically omitted from `subdomain`, `auth`, and `api` contexts.
+- **Multi-token app expansion:** Derives weighted variants:
 
 | Variant Class | Example (`"Acme Billing Portal"`) | Default Weight | Notes |
 | --- | --- | ---: | --- |
@@ -163,12 +165,12 @@ Reads discovered paths/URLs (e.g., `https://target/admin/export_apple.php` or `a
 Source packs under `patterns/` (`technologies.json`, `slots/*.json`, `universal/*.json`, `tech/*.json`) compile cleanly into `data/patterns.db`:
 
 - `technologies(slug, category, case_sensitive, default_style, implies_json, description)`
-- `slot_values(id, slot_name, value, weight, min_tier, tech_slug)`
-- `patterns(id, context, category, style, template, base_weight, min_tier, source, enabled, description, example)`
+- `slot_values(id, slot_name, value, weight, min_tier, tech_slug, source)`
+- `patterns(id, context, category, style, template, base_weight, min_tier, source, enabled, description, example, tags_json)`
 - `pattern_tech(pattern_id, tech_slug, weight_boost)`
 - `pattern_telemetry(pattern_id, times_generated, times_tested, true_positives, last_hit_at)`
 
-Syncing from source packs updates `builtin` records cleanly while **preserving** user-created patterns (`source='user'`), user enable/disable preferences, and `pattern_telemetry` hit statistics.
+Patterns support lightweight tags (`tags_json`, e.g. `["quick"]` for curated bounty-proven high-yield patterns invoked via `wordlist-gen quick <word>` or `--quick`). Syncing from source packs updates `builtin` records cleanly while **preserving** user-created patterns (`source='user'`), user enable/disable preferences, and `pattern_telemetry` hit statistics.
 
 ---
 
@@ -203,7 +205,12 @@ Zero-dependency `curses` split-pane terminal application with three tabs:
 ./wordlist-gen
 ./wordlist-gen wizard
 
-# 2. Target-specific function names for `/api/?function=get_apple.php`
+# 2. Single-word / single-domain Quick-Hit (curated bounty-proven patterns only)
+./wordlist-gen quick acme.com | ffuf -u "https://acme.com/FUZZ" -w -
+./wordlist-gen quick someapp --preview
+./wordlist-gen quick apple -c function -t php --style snake
+
+# 3. Target-specific function names for `/api/?function=get_apple.php`
 ./wordlist-gen generate \
   --object apple --object invoice \
   --tech php \
@@ -212,7 +219,7 @@ Zero-dependency `curses` split-pane terminal application with three tabs:
   --tier small \
   | ffuf -u "https://target.example/api/?function=FUZZ" -w -
 
-# 3. App-named backups & configs with date window, excluding static medium list
+# 4. App-named backups & configs with date window, excluding static medium list
 ./wordlist-gen generate \
   --name "Acme Billing" --name acmepay \
   --tech java,spring \
@@ -223,21 +230,17 @@ Zero-dependency `curses` split-pane terminal application with three tabs:
   --exclude ~/projects/wordlists/discovery/paths/medium.txt \
   -o rendered/acme-paths.txt
 
-# 4. Mutate discovered endpoints AND auto-extract sibling objects/verbs
+# 5. Mutate discovered endpoints AND auto-extract sibling objects/verbs
 ./wordlist-gen generate \
   --mutate-paths discovered.txt \
-  --extract-objects \
   --tech php \
   --context path,function \
   --tier small
 
-# 5. Preview ranked candidates with scores & pattern IDs
-./wordlist-gen preview --name acme --object apple --tech php --context function --tier small
-
 # 6. Pattern DB management & empirical feedback
 ./wordlist-gen db sync
 ./wordlist-gen db sync-wordlists
-./wordlist-gen patterns list --context function --tech php
+./wordlist-gen patterns list --tag quick
 ./wordlist-gen patterns validate
 ./wordlist-gen feedback ingest --provenance acme.jsonl --ffuf ffuf-results.json
 ```
@@ -250,25 +253,32 @@ Zero-dependency `curses` split-pane terminal application with three tabs:
 ~/projects/wordlist-gen/
 ├── README.md
 ├── DESIGN.md
+├── mkdocs.yml                # GitHub Pages (MkDocs Material) configuration
 ├── pyproject.toml
 ├── wordlist-gen              # Executable CLI/TUI entry script
+├── .github/workflows/
+│   ├── ci.yml                # Pattern validation + unit test suite
+│   └── pages.yml             # GitHub Pages docs build & deploy
+├── docs/                     # Long-form documentation site
 ├── patterns/
 │   ├── technologies.json     # Tech registry, implied stacks, case/style defaults
 │   ├── slots/                # Universal & tech-scoped weighted slot packs
 │   ├── universal/            # path, function, api, param, subdomain, auth, mutate
-│   └── tech/                 # php, wordpress, drupal, laravel, iis-asp, java, spring,
-│                             # tomcat, aem, node, django, coldfusion, graphql, k8s
+│   └── tech/                 # php_cms, dotnet_windows, java_jvm, modern_web
 ├── src/wordlist_gen/
 │   ├── __init__.py
+│   ├── models.py             # Core dataclasses & constants
+│   ├── text_utils.py         # Tokenization, casing transforms, English pluralizer
 │   ├── dsl.py                # Pattern parser, modifiers, validator
-│   ├── names.py              # Name/object expander, pluralizer, path mutator/extractor
+│   ├── names.py              # Domain-aware name/object expander & path mutator
 │   ├── slots.py              # Dynamic date/copy slots + wordlists repo bridge
-│   ├── db.py                 # SQLite schema, JSON pack sync, CRUD, telemetry
+│   ├── db.py                 # SQLite schema, JSON pack sync, tags, CRUD, telemetry
 │   ├── engine.py             # Lazy best-first compiler + diversity cap + dedupe
+│   ├── export.py             # .txt/.jsonl export & CLI/ffuf command builders
 │   ├── feedback.py           # ffuf / hit-list provenance ingestion -> telemetry
 │   ├── tui.py                # Interactive curses TUI (Workbench, Pattern DB, Inspector)
 │   ├── wizard.py             # Plain-text interactive fallback wizard
-│   ├── cli.py                # Scriptable argparse CLI & command builder
+│   ├── cli.py                # Scriptable argparse CLI (`quick`, `generate`, etc.)
 │   └── __main__.py
 ├── tests/
 └── data/                     # Gitignored compiled patterns.db

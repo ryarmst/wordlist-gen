@@ -1,6 +1,7 @@
 # Compiled local SQLite database & generated outputs
 data/
 rendered/
+site/
 *.db
 *.db-wal
 *.db-shm
