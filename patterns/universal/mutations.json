@@ -9,6 +9,7 @@
       "template": "{dir_prefix}{filename}{bak_suffix}",
       "base_weight": 0.99,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Append backup/editor suffix to discovered file",
       "example": "admin/export_apple.php.bak"
     },
@@ -20,6 +21,7 @@
       "template": "{dir_prefix}.{filename}.swp",
       "base_weight": 0.94,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Vim swap file for discovered path",
       "example": "admin/.export_apple.php.swp"
     },
@@ -31,6 +33,7 @@
       "template": "{dir_prefix}{stem}{sep:file}{copy}.{orig_ext}",
       "base_weight": 0.95,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Insert copy/version tag before original file extension",
       "example": "admin/export_apple_old.php"
     },

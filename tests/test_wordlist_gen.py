@@ -76,6 +76,23 @@ class TestNamesAndPaths(unittest.TestCase):
         self.assertIn("abp", vals)
         self.assertIn("AcmeBillingPortal", vals)
 
+    def test_expand_domain_aware_names(self) -> None:
+        expanded = expand_app_names(["app.acme.com"], tier="small")
+        vals = [v.value for v in expanded]
+        self.assertIn("app.acme.com", vals)
+        self.assertIn("acme.com", vals)
+        self.assertIn("acme", vals)
+        self.assertIn("app", vals)
+        self.assertIn("acme_com", vals)
+        self.assertIn("acme-com", vals)
+        self.assertIn("acmecom", vals)
+        self.assertIn("app_acme_com", vals)
+        dom_map = {v.value: bool(v.meta.get("is_domain_form")) for v in expanded}
+        self.assertTrue(dom_map["app.acme.com"])
+        self.assertTrue(dom_map["acme.com"])
+        self.assertFalse(dom_map["acme"])
+        self.assertFalse(dom_map["app"])
+
     def test_expand_domain_objects_and_verb_extraction(self) -> None:
         objs = expand_domain_objects(["apples", "Credit Card"], tier="small")
         vals = [o.value for o in objs]
@@ -263,6 +280,46 @@ class TestDBEngineAndFeedback(unittest.TestCase):
         self.assertIn("--object apple", cli_cmd)
         self.assertIn("--tech wordpress", cli_cmd)
         self.assertIn("?function=FUZZ", ffuf_cmd)
+
+    def test_quick_preset_single_word_and_domain(self) -> None:
+        # Domain input on path context produces FQDN + SLD + Fuzzuli backup variants
+        out_dom = Path(self.tmp.name) / "quick_dom.txt"
+        rc = cli_main(
+            [
+                "--db",
+                str(self.db_path),
+                "quick",
+                "acme.com",
+                "--limit",
+                "80",
+                "-o",
+                str(out_dom),
+            ]
+        )
+        self.assertEqual(rc, 0)
+        dom_words = out_dom.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(dom_words), 80)
+        self.assertIn("acme.com.zip", dom_words[:10])
+        self.assertIn("acme.zip", dom_words[:10])
+        self.assertIn("acme.com.sql", dom_words[:10])
+        self.assertIn("acme-backup.zip", dom_words[:25])
+        self.assertIn(".env.acme", dom_words[:25])
+
+        # Subdomain context on acme.com excludes TLD-bearing forms like acme-com-staging
+        sub_res = generate_wordlist(
+            self.db,
+            GenerationRequest(names=["acme.com"], contexts=["subdomain"], tags=["quick"], limit=30),
+        )
+        sub_words = [c.word for c in sub_res.candidates]
+        self.assertIn("acme-staging", sub_words)
+        self.assertNotIn("acme-com-staging", sub_words)
+
+        # Quick-mode workbench emits clean short `./wordlist-gen quick ...` CLI command
+        wb = WorkbenchState(names=["acme.com"], quick_mode=True)
+        req, mfile = wb.to_request()
+        self.assertEqual(req.tags, ["quick"])
+        cli_cmd = build_cli_command(req, mutate_file=mfile)
+        self.assertTrue(cli_cmd.startswith("./wordlist-gen quick acme.com"))
 
     def test_cli_end_to_end_and_tui_pty_smoke(self) -> None:
         out_txt = Path(self.tmp.name) / "out.txt"

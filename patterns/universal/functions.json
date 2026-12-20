@@ -9,6 +9,7 @@
       "template": "{verb|snake}_{obj|snake}",
       "base_weight": 0.99,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Snake-case verb + singular object action name",
       "example": "get_apple"
     },
@@ -20,6 +21,7 @@
       "template": "{verb:read|snake}_{obj|plural|snake}",
       "base_weight": 0.95,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Snake-case read/list verb + plural object",
       "example": "list_apples"
     },
@@ -31,6 +33,7 @@
       "template": "{verb|camel}{obj|pascal}",
       "base_weight": 0.98,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "CamelCase verb + PascalCase singular object",
       "example": "getApple"
     },
@@ -163,6 +166,7 @@
       "template": "{verb:admin|snake}_{obj|snake}",
       "base_weight": 0.88,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Privileged/admin verb + object in snake_case",
       "example": "approve_apple"
     },
@@ -240,6 +244,7 @@
       "template": "{verb|snake}_{obj|snake}.{tech_ext}",
       "base_weight": 0.89,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Script-backed function parameter (e.g. ?function=get_apple.php)",
       "example": "get_apple.php"
     },

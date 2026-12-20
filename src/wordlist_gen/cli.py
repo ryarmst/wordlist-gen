@@ -99,6 +99,18 @@ def _add_generation_args(parser: argparse.ArgumentParser) -> None:
         help="Restrict to specific pattern categories (e.g. backup,archive,config,rpc)",
     )
     parser.add_argument(
+        "--tag",
+        action="append",
+        dest="tags",
+        default=[],
+        help="Restrict to patterns with tag(s), e.g. --tag quick",
+    )
+    parser.add_argument(
+        "--quick",
+        action="store_true",
+        help="Shortcut for --tag quick (curated bounty high-yield patterns only)",
+    )
+    parser.add_argument(
         "--style",
         choices=STYLE_MODES,
         default="auto",
@@ -174,6 +186,9 @@ def _request_from_args(args: argparse.Namespace) -> GenerationRequest:
 
     date_range = parse_date_range(args.date_range) if args.date_range else None
     exclude_files = [Path(p).expanduser() for p in (args.exclude or [])]
+    tags = [t.lower() for t in _split_csv_list(getattr(args, "tags", []))]
+    if getattr(args, "quick", False) and "quick" not in tags:
+        tags.append("quick")
 
     return GenerationRequest(
         names=names,
@@ -183,6 +198,7 @@ def _request_from_args(args: argparse.Namespace) -> GenerationRequest:
         techs=[t.lower() for t in _split_csv_list(args.tech)],
         contexts=raw_contexts,
         categories=[cat.lower() for cat in _split_csv_list(args.categories)],
+        tags=tags,
         style=args.style,
         tier=args.tier,
         limit=args.limit,
@@ -307,6 +323,84 @@ def _cmd_names(db: PatternDB, args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_quick(db: PatternDB, args: argparse.Namespace) -> int:
+    """Single-word / single-domain high-yield bounty pattern generator."""
+    words = _split_csv_list(args.targets)
+    contexts = [c.lower() for c in _split_csv_list(args.context)] or ["path"]
+    for c in contexts:
+        if c not in VALID_CONTEXTS:
+            raise ValueError(f"Unknown context {c!r}; valid: {', '.join(VALID_CONTEXTS)}")
+
+    exclude_files = [Path(p).expanduser() for p in (args.exclude or [])]
+    is_obj_primary = all(c in ("function", "api", "param") for c in contexts)
+
+    req = GenerationRequest(
+        names=[] if is_obj_primary else words,
+        objects=words if is_obj_primary else [],
+        techs=[t.lower() for t in _split_csv_list(args.tech)],
+        contexts=contexts,
+        tags=["quick"],
+        style=args.style,
+        tier="small",
+        limit=args.limit,
+        exact_names=args.exact,
+        exclude_files=exclude_files,
+        with_leading_slash=args.with_leading_slash,
+    )
+    res = generate_wordlist(db, req)
+
+    if args.preview:
+        tech_desc = ", ".join(sorted(res.direct_techs)) or "universal"
+        if res.implied_techs:
+            tech_desc += f" (+ implied: {', '.join(sorted(res.implied_techs))})"
+        print(f"Quick-Hit Preset | Targets: {', '.join(words)} | Context: {', '.join(contexts)} | Tech: {tech_desc}")
+        if res.app_names and not is_obj_primary:
+            print("Expanded:        " + ", ".join(f"{v.value}({v.weight:.2f})" for v in res.app_names[:10]))
+        print(
+            f"Active Patterns: {res.eligible_pattern_count}  |  Generated: {len(res.candidates)}"
+            + (f"  |  Excluded: {res.excluded_count}" if res.excluded_count else "")
+        )
+        print()
+        print(f"{'#':>4s}  {'WORD':<42s} {'SCORE':>6s}  PATTERN")
+        print("-" * 82)
+        for idx, cand in enumerate(res.candidates[: args.top], start=1):
+            print(f"{idx:4d}  {cand.word:<42s} {cand.score:6.3f}  {cand.pattern_id}")
+        return 0
+
+    if args.output:
+        out_p = Path(args.output).expanduser()
+        count = export_result(res, out_p, fmt=args.format, db=db)
+        print(
+            f"Wrote {count} quick-hit candidates ({args.format}) to {out_p} "
+            f"[{res.eligible_pattern_count} patterns]",
+            file=sys.stderr,
+        )
+        return 0
+
+    if args.format == "jsonl":
+        for cand in res.candidates:
+            print(
+                json.dumps(
+                    {
+                        "word": cand.word,
+                        "score": cand.score,
+                        "pattern_id": cand.pattern_id,
+                        "context": cand.context,
+                        "category": cand.category,
+                        "style": cand.style,
+                    },
+                    ensure_ascii=False,
+                )
+            )
+    else:
+        for cand in res.candidates:
+            print(cand.word)
+
+    if res.pattern_hits:
+        db.record_telemetry(generated_counts=res.pattern_hits)
+    return 0
+
+
 def _cmd_ui(db: PatternDB, args: argparse.Namespace) -> int:
     initial = WorkbenchState(
         names=_split_csv_list(getattr(args, "names", [])),
@@ -315,6 +409,7 @@ def _cmd_ui(db: PatternDB, args: argparse.Namespace) -> int:
         or ", ".join(getattr(args, "mutate_url", []) or []),
         techs=[t.lower() for t in _split_csv_list(getattr(args, "tech", []))],
         contexts=[c.lower() for c in _split_csv_list(getattr(args, "context", []))] or ["path"],
+        quick_mode=bool(getattr(args, "quick", False) or "quick" in _split_csv_list(getattr(args, "tags", []))),
         style=getattr(args, "style", "auto") or "auto",
         tier=getattr(args, "tier", "small") or "small",
         limit=getattr(args, "limit", None),
@@ -360,19 +455,22 @@ def _cmd_patterns(db: PatternDB, args: argparse.Namespace) -> int:
             _, _, active, _, _ = db.resolve_technologies(_split_csv_list(args.tech))
             techs = active
         contexts = _split_csv_list(args.context) or None
+        tags = _split_csv_list(args.tag) or None
         pats = db.list_patterns(
             contexts=contexts,
             techs=techs,
+            tags=tags,
             tier=args.tier,
             enabled_only=args.enabled_only,
             search=args.search,
         )
-        print(f"{'ON':3s} {'CTX':9s} {'STYLE':6s} {'TIER':6s} {'WT':4s} {'PATTERN ID':32s} TEMPLATE")
-        print("-" * 100)
+        print(f"{'ON':3s} {'TAG':5s} {'CTX':9s} {'STYLE':6s} {'TIER':6s} {'WT':4s} {'PATTERN ID':32s} TEMPLATE")
+        print("-" * 106)
         for p in pats:
             mark = "yes" if p.enabled else "no "
+            tag_lbl = "quick" if "quick" in p.tags else (p.tags[0][:5] if p.tags else "-")
             print(
-                f"{mark} {p.context:<9s} {p.style:<6s} {p.min_tier:<6s} "
+                f"{mark} {tag_lbl:<5s} {p.context:<9s} {p.style:<6s} {p.min_tier:<6s} "
                 f"{p.base_weight:4.2f} {p.id:<32s} {p.template}"
             )
         print(f"\nTotal: {len(pats)} patterns")
@@ -389,6 +487,7 @@ def _cmd_patterns(db: PatternDB, args: argparse.Namespace) -> int:
         print(f"Tier:        {pat.min_tier} | Base Weight: {pat.base_weight}")
         print(f"Techs:       {', '.join(f'{t}(x{b})' for t, b in pat.techs)}")
         print(f"Template:    {pat.template}")
+        print(f"Tags:        {', '.join(pat.tags) or '-'}")
         print(f"Description: {pat.description}")
         print(f"Example:     {pat.example}")
         print(
@@ -408,6 +507,7 @@ def _cmd_patterns(db: PatternDB, args: argparse.Namespace) -> int:
             min_tier=args.tier,
             description=args.description,
             example=args.example,
+            tags=_split_csv_list(args.tag),
         )
         if errs:
             for e in errs:
@@ -484,6 +584,35 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub = parser.add_subparsers(dest="command")
 
+    # quick (single-word / single-domain high-yield sniper)
+    p_quick = sub.add_parser(
+        "quick",
+        aliases=["q"],
+        help="Run curated bounty high-yield patterns on a single app name, domain, or object",
+    )
+    p_quick.add_argument(
+        "targets",
+        nargs="+",
+        help="Single word, app name, domain (e.g. acme.com, app.acme.com), or object",
+    )
+    p_quick.add_argument("-t", "--tech", action="append", default=[], help="Optional tech stack(s)")
+    p_quick.add_argument(
+        "-c",
+        "--context",
+        action="append",
+        default=[],
+        help=f"Target context(s) (default: path; valid: {', '.join(VALID_CONTEXTS)})",
+    )
+    p_quick.add_argument("--style", choices=STYLE_MODES, default="auto")
+    p_quick.add_argument("--limit", type=int, default=100, help="Max words (default: 100)")
+    p_quick.add_argument("--exact", action="store_true", help="Do not expand/decompose target word")
+    p_quick.add_argument("--exclude", action="append", default=[], metavar="FILE")
+    p_quick.add_argument("--with-leading-slash", action="store_true")
+    p_quick.add_argument("-o", "--output", default=None, help="Output file path (default: stdout)")
+    p_quick.add_argument("--format", choices=("txt", "jsonl"), default="txt")
+    p_quick.add_argument("--preview", action="store_true", help="Print ranked table with scores and pattern IDs")
+    p_quick.add_argument("--top", type=int, default=40, help="Rows shown with --preview (default: 40)")
+
     # ui
     p_ui = sub.add_parser("ui", help="Launch interactive curses TUI (default when run with no arguments)")
     _add_generation_args(p_ui)
@@ -534,6 +663,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_pl = pat_sub.add_parser("list", help="List patterns matching optional filters")
     p_pl.add_argument("-c", "--context", action="append", default=[])
     p_pl.add_argument("-t", "--tech", action="append", default=[])
+    p_pl.add_argument("--tag", action="append", default=[], help="Filter by tag (e.g. --tag quick)")
     p_pl.add_argument("--tier", choices=TIERS, default=None)
     p_pl.add_argument("--enabled-only", action="store_true")
     p_pl.add_argument("--search", default=None)
@@ -552,6 +682,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_pa.add_argument("--weight", type=float, default=0.88)
     p_pa.add_argument("--description", default="")
     p_pa.add_argument("--example", default="")
+    p_pa.add_argument("--tag", action="append", default=[], help="Optional tag(s), e.g. --tag quick")
 
     for act in ("enable", "disable", "delete"):
         p_act = pat_sub.add_parser(act, help=f"{act.capitalize()} a pattern by ID")
@@ -581,6 +712,8 @@ def main(argv: list[str] | None = None) -> int:
 
             if args.command is None or args.command == "ui":
                 return _cmd_ui(db, args)
+            if args.command in ("quick", "q"):
+                return _cmd_quick(db, args)
             if args.command == "wizard":
                 return run_wizard(db)
             if args.command in ("generate", "gen"):

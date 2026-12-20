@@ -9,6 +9,7 @@
       "template": "{name|kebab}{sep:dns}{env}",
       "base_weight": 0.98,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "App name + environment subdomain/vhost",
       "example": "someapp-staging"
     },
@@ -20,6 +21,7 @@
       "template": "{env}{sep:dns}{name|kebab}",
       "base_weight": 0.96,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Environment + app name subdomain",
       "example": "dev-someapp"
     },
@@ -31,6 +33,7 @@
       "template": "{name|kebab}{sep:dns}{sub_role}",
       "base_weight": 0.95,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "App name + service role subdomain",
       "example": "someapp-api"
     },
@@ -42,6 +45,7 @@
       "template": "{sub_role}{sep:dns}{name|kebab}",
       "base_weight": 0.93,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Service role + app name subdomain",
       "example": "admin-someapp"
     },
@@ -108,6 +112,7 @@
       "template": "{name|snake}_{auth_role}",
       "base_weight": 0.97,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "App-specific service/admin username (snake_case)",
       "example": "someapp_admin"
     },
@@ -119,6 +124,7 @@
       "template": "{auth_role}_{name|snake}",
       "base_weight": 0.94,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Role-prefixed service account username",
       "example": "svc_someapp"
     },
@@ -141,6 +147,7 @@
       "template": "{name|compact}{auth_role}",
       "base_weight": 0.91,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Concatenated app + role username",
       "example": "someappadmin"
     },

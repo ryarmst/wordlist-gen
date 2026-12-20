@@ -67,7 +67,37 @@ def build_cli_command(
     mutate_file: str | None = None,
 ) -> str:
     """Construct the exact non-interactive CLI command reproducing a GenerationRequest."""
-    parts: list[str] = ["./wordlist-gen", "generate"]
+    # Emit ultra-short `quick` syntax when running quick preset on simple target word(s)
+    if (
+        request.tags == ["quick"]
+        and not request.mutate_paths
+        and not mutate_file
+        and not request.categories
+        and request.date_range is None
+        and request.recent_days is None
+        and not request.exact_names
+        and not request.with_leading_slash
+        and ((request.names and not request.objects) or (request.objects and not request.names))
+    ):
+        words = request.names if request.names else request.objects
+        parts = ["./wordlist-gen", "quick", *[shlex.quote(w) for w in words]]
+        if request.techs:
+            parts.extend(["--tech", shlex.quote(",".join(request.techs))])
+        if request.contexts and request.contexts != ["path"]:
+            parts.extend(["--context", shlex.quote(",".join(request.contexts))])
+        if request.style != "auto":
+            parts.extend(["--style", shlex.quote(request.style)])
+        if request.limit is not None and request.limit != 100:
+            parts.extend(["--limit", str(request.limit)])
+        for ex in request.exclude_files:
+            parts.extend(["--exclude", shlex.quote(str(ex))])
+        if fmt != "txt":
+            parts.extend(["--format", shlex.quote(fmt)])
+        if output_path:
+            parts.extend(["-o", shlex.quote(output_path)])
+        return " ".join(parts)
+
+    parts = ["./wordlist-gen", "generate"]
     for name in request.names:
         parts.extend(["--name", shlex.quote(name)])
     for obj in request.objects:
@@ -85,6 +115,8 @@ def build_cli_command(
         parts.extend(["--context", shlex.quote(",".join(request.contexts))])
     if request.categories:
         parts.extend(["--categories", shlex.quote(",".join(request.categories))])
+    for tag in request.tags:
+        parts.extend(["--tag", shlex.quote(tag)])
     if request.style != "auto":
         parts.extend(["--style", shlex.quote(request.style)])
     parts.extend(["--tier", shlex.quote(request.tier)])

@@ -101,6 +101,7 @@ class PatternRecord:
     description: str = ""
     example: str = ""
     techs: tuple[tuple[str, float], ...] = ()
+    tags: tuple[str, ...] = ()
     times_generated: int = 0
     times_tested: int = 0
     true_positives: int = 0
@@ -117,6 +118,7 @@ class GenerationRequest:
     techs: list[str] = field(default_factory=list)
     contexts: list[str] = field(default_factory=lambda: ["path"])
     categories: list[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
     style: str = "auto"
     tier: str = "small"
     limit: int | None = None

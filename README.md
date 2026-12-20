@@ -9,21 +9,26 @@ Includes both an **interactive TUI** (live preview workbench + pattern explorer)
 ```bash
 cd ~/projects/wordlist-gen
 
-# Launch the interactive TUI (auto-syncs patterns DB on first run)
+# Launch the interactive TUI (press [p] to toggle Quick-Hit bounty preset)
 ./wordlist-gen
 
-# Or generate directly from the CLI:
-# 1) App-named backups & configs for a Spring app
+# 1) Single-word / single-domain Quick-Hit sniper (bounty-proven high-yield patterns only)
+./wordlist-gen quick acme.com | ffuf -u "https://acme.com/FUZZ" -w -
+./wordlist-gen quick someapp --preview
+./wordlist-gen quick app.acme.com -t wordpress --limit 100
+
+# 2) App-named backups & configs for a Spring app
 ./wordlist-gen generate --name "Acme Portal" --name acmepay --tech spring --context path --tier small
 
-# 2) Function/action names for unique domain objects (e.g. /api/?function=get_apple.php)
-./wordlist-gen generate --object apple --tech php --context function --style snake --tier small \
+# 3) Function/action names for unique domain objects (e.g. /api/?function=get_apple.php)
+./wordlist-gen quick apple -c function -t php --style snake \
   | ffuf -u "https://target.example/api/?function=FUZZ" -w -
 
-# 3) Mutate discovered paths & extract sibling verb/object functions
-./wordlist-gen generate --mutate-paths discovered.txt --extract-objects --tech php --context path,function
+# 4) Mutate discovered paths & extract sibling verb/object functions
+./wordlist-gen generate --mutate-paths discovered.txt --tech php --context path,function
 
-# 4) Inspect ranked scores & pattern IDs before running
+# 5) Inspect ranked scores, pattern IDs, or list only quick-hit patterns
+./wordlist-gen patterns list --tag quick
 ./wordlist-gen preview --name acme --object apple --tech php --context path,function --tier small
 ```
 

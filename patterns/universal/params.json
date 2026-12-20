@@ -9,6 +9,7 @@
       "template": "{obj|snake}_{param_suffix|snake}",
       "base_weight": 0.99,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Snake-case object + field/identifier suffix",
       "example": "apple_id"
     },
@@ -20,6 +21,7 @@
       "template": "{obj|camel}{param_suffix|pascal}",
       "base_weight": 0.97,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "CamelCase object + field/identifier suffix",
       "example": "appleId"
     },
@@ -53,6 +55,7 @@
       "template": "{param_prefix|snake}_{obj|snake}",
       "base_weight": 0.93,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Prefixed snake_case selector/filter parameter",
       "example": "selected_apple"
     },

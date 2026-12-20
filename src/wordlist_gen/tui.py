@@ -47,6 +47,7 @@ class WorkbenchState:
     techs: list[str] = field(default_factory=list)
     contexts: list[str] = field(default_factory=lambda: ["path"])
     categories: list[str] = field(default_factory=list)
+    quick_mode: bool = False
     style: str = "auto"
     tier: str = "small"
     limit: int | None = None
@@ -56,12 +57,13 @@ class WorkbenchState:
     with_leading_slash: bool = False
     show_scores: bool = True
     preview_offset: int = 0
-    status_msg: str = "Ready. Press [n] App Names, [o] Domain Objects, [t] Techs, [e] Export."
+    status_msg: str = "Ready. Press [n] App/Domain, [p] Quick-Hit Preset, [o] Objects, [t] Techs, [e] Export."
 
     # Pattern DB tab state
     pat_search: str = ""
     pat_context_filter: str = "all"
     pat_tech_filter: str = "all"
+    pat_tag_filter: str = "all"
     pat_enabled_only: bool = False
     pat_cursor: int = 0
     pat_scroll: int = 0
@@ -90,6 +92,10 @@ class WorkbenchState:
             if ep.is_file():
                 exclude_files.append(ep)
 
+        eff_limit = self.limit
+        if eff_limit is None and self.quick_mode:
+            eff_limit = 100
+
         req = GenerationRequest(
             names=list(self.names),
             objects=list(self.objects),
@@ -98,9 +104,10 @@ class WorkbenchState:
             techs=list(self.techs),
             contexts=list(self.contexts) or ["path"],
             categories=list(self.categories),
+            tags=["quick"] if self.quick_mode else [],
             style=self.style,
-            tier=self.tier,
-            limit=self.limit,
+            tier="small" if self.quick_mode else self.tier,
+            limit=eff_limit,
             date_range=date_range,
             exact_names=self.exact_names,
             exclude_files=exclude_files,
@@ -154,9 +161,11 @@ class WorkbenchState:
     def filtered_patterns(self, db: PatternDB) -> list[PatternRecord]:
         contexts = None if self.pat_context_filter == "all" else [self.pat_context_filter]
         techs = None if self.pat_tech_filter == "all" else {self.pat_tech_filter}
+        tags = None if self.pat_tag_filter == "all" else [self.pat_tag_filter]
         return db.list_patterns(
             contexts=contexts,
             techs=techs,
+            tags=tags,
             enabled_only=self.pat_enabled_only,
             search=self.pat_search or None,
         )
@@ -244,8 +253,9 @@ class WordlistGenTUI:
     """Interactive multi-tab curses application."""
 
     WORKBENCH_FIELDS: list[tuple[str, str, str]] = [
-        ("names", "n", "App Names"),
+        ("names", "n", "App / Domain"),
         ("objects", "o", "Domain Objects"),
+        ("preset", "p", "Pattern Preset"),
         ("mutate", "m", "Mutate Paths"),
         ("contexts", "c", "Contexts"),
         ("techs", "t", "Tech Stack"),
@@ -717,7 +727,7 @@ class WordlistGenTUI:
             f"ID:          {pat.id}",
             f"Status:      {'ENABLED' if pat.enabled else 'DISABLED'}   (source: {pat.source})",
             f"Context:     {pat.context}   | Category: {pat.category}   | Style: {pat.style}",
-            f"Tier:        {pat.min_tier}   | Base Weight: {pat.base_weight:.2f}",
+            f"Tier:        {pat.min_tier}   | Base Weight: {pat.base_weight:.2f}   | Tags: {', '.join(pat.tags) or '-'}",
             f"Techs:       {tech_str}",
             f"Template:    {pat.template}",
             f"Description: {pat.description or '-'}",
@@ -787,9 +797,9 @@ class WordlistGenTUI:
         _safe_addnstr(self.stdscr, h - 2, 1, self.state.status_msg, w - 2, self.palette["ok"])
 
         if self.active_tab == 0:
-            bar = " [n]Names [o]Objects [m]Mutate [c]Ctx [t]Tech [r]Tier [s]Style [v]Detail [e]Export [g]CLI [q]Quit"
+            bar = " [n]App/Dom [o]Objects [p]QuickPreset [c]Ctx [t]Tech [r]Tier [s]Style [e]Export [g]CLI [q]Quit"
         elif self.active_tab == 1:
-            bar = " [Space]Toggle [Enter]Detail [/]Search [c]Ctx [t]Tech [f]Enabled [a]Add [S]Sync [W]WL-Sync [q]Quit"
+            bar = " [Space]Toggle [Enter]Detail [/]Search [p]QuickOnly [c]Ctx [t]Tech [f]Enabled [a]Add [S]Sync [q]Quit"
         else:
             bar = " [1]Workbench [2]Pattern DB [n]Edit Names [o]Edit Objects [m]Edit Mutate [q]Quit"
         _safe_addnstr(self.stdscr, h - 1, 0, " " * (w - 1), w - 1, self.palette["header"])
@@ -800,6 +810,8 @@ class WordlistGenTUI:
             return ", ".join(self.state.names) if self.state.names else "(none)"
         if key == "objects":
             return ", ".join(self.state.objects) if self.state.objects else "(none)"
+        if key == "preset":
+            return "QUICK (bounty high-yield)" if self.state.quick_mode else "all patterns"
         if key == "mutate":
             return self.state.mutate_input or "(none)"
         if key == "contexts":
@@ -817,7 +829,9 @@ class WordlistGenTUI:
         if key == "style":
             return self.state.style
         if key == "limit":
-            return str(self.state.limit) if self.state.limit else f"auto ({DEFAULT_LIMITS[self.state.tier]})"
+            if self.state.limit:
+                return str(self.state.limit)
+            return "auto (100 quick)" if self.state.quick_mode else f"auto ({DEFAULT_LIMITS[self.state.tier]})"
         if key == "date_range":
             return self.state.date_range_str or "auto (tier window)"
         if key == "exclude":
@@ -909,9 +923,10 @@ class WordlistGenTUI:
         _draw_box(self.stdscr, body_y, 0, body_h, w, title, self.palette["accent"])
 
         filter_line = (
-            f"Search: {self.state.pat_search or '*'}   |   "
-            f"Context: {self.state.pat_context_filter}   |   "
-            f"Tech: {self.state.pat_tech_filter}   |   "
+            f"Search: {self.state.pat_search or '*'}  |  "
+            f"Tag: {self.state.pat_tag_filter}  |  "
+            f"Ctx: {self.state.pat_context_filter}  |  "
+            f"Tech: {self.state.pat_tech_filter}  |  "
             f"Enabled-only: {'YES' if self.state.pat_enabled_only else 'NO'}"
         )
         _safe_addnstr(self.stdscr, body_y + 1, 2, filter_line, w - 4, self.palette["warn"])
@@ -930,7 +945,7 @@ class WordlistGenTUI:
                 break
             pat = pats[idx]
             mark = "[x]" if pat.enabled else "[ ]"
-            src_tag = "*" if pat.source == "user" else " "
+            src_tag = "*" if pat.source == "user" else ("Q" if "quick" in pat.tags else " ")
             line = (
                 f"{mark}{src_tag}{pat.context:<9s} {pat.style:<6s} {pat.min_tier:<6s} "
                 f"{pat.base_weight:4.2f} {pat.id:<30s} {pat.template}"
@@ -1007,14 +1022,23 @@ class WordlistGenTUI:
     def _edit_workbench_field(self, key: str) -> None:
         if key == "names":
             val = self._prompt_text(
-                "App / Service Names",
+                "App Names or Domains",
                 ", ".join(self.state.names),
-                "Comma-separated names, e.g. Acme Billing Portal, payhub",
+                "Comma-separated names/domains, e.g. acme.com, app.acme.com, payhub",
             )
             if val is not None:
                 self.state.names = _split_csv(val)
                 self.state.preview_offset = 0
                 self._invalidate()
+        elif key == "preset":
+            self.state.quick_mode = not self.state.quick_mode
+            self.state.preview_offset = 0
+            self.state.status_msg = (
+                "Switched to QUICK preset (bounty high-yield patterns)."
+                if self.state.quick_mode
+                else "Switched to all matching patterns."
+            )
+            self._invalidate()
         elif key == "objects":
             val = self._prompt_text(
                 "Domain Objects / Business Nouns",
@@ -1136,6 +1160,11 @@ class WordlistGenTUI:
                 self.state.pat_cursor = 0
                 self.state.pat_scroll = 0
                 self._invalidate_patterns()
+        elif ch == ord("p"):
+            self.state.pat_tag_filter = "quick" if self.state.pat_tag_filter == "all" else "all"
+            self.state.pat_cursor = 0
+            self.state.pat_scroll = 0
+            self._invalidate_patterns()
         elif ch == ord("c"):
             choices = ["all", *VALID_CONTEXTS]
             idx = choices.index(self.state.pat_context_filter) if self.state.pat_context_filter in choices else 0

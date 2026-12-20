@@ -8,6 +8,7 @@
       "template": "{dir_prefix}{stem}{copy:win}.{orig_ext}",
       "base_weight": 0.95,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "windows", "boost": 1.12}],
       "description": "Windows Explorer copy naming of discovered file",
       "example": "admin/ExportApple - Copy.aspx"
@@ -20,6 +21,7 @@
       "template": "Web.{name|pascal}.config{bak_suffix?}",
       "base_weight": 0.96,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "iis-asp", "boost": 1.15}],
       "description": "ASP.NET Web.config build transform and backup",
       "example": "Web.Someapp.config.bak"
@@ -32,6 +34,7 @@
       "template": "appsettings.{name|pascal}.json{bak_suffix?}",
       "base_weight": 0.95,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": ["iis-asp"],
       "description": "ASP.NET Core environment appsettings JSON",
       "example": "appsettings.Someapp.json"
@@ -80,6 +83,7 @@
       "template": "{verb|pascal}{obj|pascal}.{tech_ext}",
       "base_weight": 0.98,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "iis-asp", "boost": 1.18}],
       "description": "ASP.NET PascalCase page/handler (GetApple.aspx, DownloadApple.ashx)",
       "example": "GetApple.aspx"
@@ -92,6 +96,7 @@
       "template": "{obj|pascal}Service.asmx",
       "base_weight": 0.95,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": ["iis-asp"],
       "description": "ASP.NET SOAP ASMX service named after domain object",
       "example": "AppleService.asmx"

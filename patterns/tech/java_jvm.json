@@ -8,6 +8,7 @@
       "template": "{name}.war",
       "base_weight": 0.98,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "java", "boost": 1.15}, {"slug": "tomcat", "boost": 1.2}],
       "description": "Java Web Application Archive (WAR) named after app",
       "example": "someapp.war"
@@ -44,6 +45,7 @@
       "template": "{verb|camel}{obj|pascal}.do",
       "base_weight": 0.95,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "java", "boost": 1.12}],
       "description": "Java Struts/Servlet .do action handler",
       "example": "getApple.do"
@@ -80,6 +82,7 @@
       "template": "application-{name|kebab}.yml{bak_suffix?}",
       "base_weight": 0.97,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "spring", "boost": 1.18}],
       "description": "Spring Boot profile YAML configuration",
       "example": "application-someapp.yml"
@@ -92,6 +95,7 @@
       "template": "application-{name|kebab}.properties{bak_suffix?}",
       "base_weight": 0.95,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "spring", "boost": 1.15}],
       "description": "Spring Boot profile properties configuration",
       "example": "application-someapp.properties"
@@ -140,6 +144,7 @@
       "template": "content/{name}.{aem_selector}",
       "base_weight": 0.98,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "aem", "boost": 1.2}],
       "description": "AEM JCR content node with JSON/Sling selectors",
       "example": "content/someapp.infinity.json"

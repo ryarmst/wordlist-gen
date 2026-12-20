@@ -8,6 +8,7 @@
       "template": "{name}.php{bak_suffix}",
       "base_weight": 0.96,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "php", "boost": 1.1}],
       "description": "Backup/tilde/swap copy of app-named PHP script",
       "example": "someapp.php.bak"
@@ -20,6 +21,7 @@
       "template": ".{name}.php.swp",
       "base_weight": 0.91,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": ["php"],
       "description": "Hidden Vim swap file of app PHP script",
       "example": ".someapp.php.swp"
@@ -56,6 +58,7 @@
       "template": "{verb|snake}_{obj|snake}.php",
       "base_weight": 0.99,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "php", "boost": 1.18}],
       "description": "PHP script function parameter (e.g. ?function=get_apple.php)",
       "example": "get_apple.php"
@@ -116,6 +119,7 @@
       "template": "api/{verb|snake}_{obj|snake}.php",
       "base_weight": 0.97,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "php", "boost": 1.15}],
       "description": "PHP script inside api/ directory",
       "example": "api/get_apple.php"
@@ -152,6 +156,7 @@
       "template": "wp-config-{name}.php{bak_suffix?}",
       "base_weight": 0.97,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": [{"slug": "wordpress", "boost": 1.15}],
       "description": "Environment/app-named WordPress wp-config backup",
       "example": "wp-config-someapp.php.bak"
@@ -164,6 +169,7 @@
       "template": "wp-content/uploads/{name}{sep:file?}{date:year?}.{archive_ext}",
       "base_weight": 0.92,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": ["wordpress"],
       "description": "Backup archive dropped inside wp-content/uploads",
       "example": "wp-content/uploads/someapp-2026.zip"
@@ -224,6 +230,7 @@
       "template": "sites/{name}/settings.php{bak_suffix?}",
       "base_weight": 0.95,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": ["drupal"],
       "description": "Drupal multisite settings.php and backups",
       "example": "sites/someapp/settings.php.bak"
@@ -248,6 +255,7 @@
       "template": ".env.{name}{bak_suffix?}",
       "base_weight": 0.96,
       "min_tier": "small",
+      "tags": ["quick"],
       "techs": ["laravel"],
       "description": "Laravel environment config file and backup",
       "example": ".env.someapp.bak"

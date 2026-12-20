@@ -156,6 +156,7 @@ def _resolve_static_or_dynamic_slot(
     db: PatternDB,
     slot: SlotToken,
     *,
+    context: str,
     active_techs: set[str],
     request: GenerationRequest,
     app_names: list[WeightedValue],
@@ -163,7 +164,11 @@ def _resolve_static_or_dynamic_slot(
 ) -> list[WeightedValue]:
     """Resolve a single non-asset slot into sorted WeightedValue entries."""
     if slot.name == "name":
-        vals = list(app_names)
+        if context in ("subdomain", "auth", "api"):
+            filtered = [v for v in app_names if not v.meta.get("is_domain_form")]
+            vals = filtered if filtered else list(app_names)
+        else:
+            vals = list(app_names)
     elif slot.name == "obj":
         vals = list(domain_objects)
     elif slot.name == "date":
@@ -289,6 +294,7 @@ def _compile_pattern(
             vals = _resolve_static_or_dynamic_slot(
                 db,
                 token,
+                context=rec.context,
                 active_techs=active_techs,
                 request=request,
                 app_names=app_names,
@@ -388,6 +394,7 @@ def generate_wordlist(db: PatternDB, request: GenerationRequest) -> GenerationRe
         contexts=request.contexts or ["path"],
         techs=active_techs,
         categories=request.categories or None,
+        tags=request.tags or None,
         tier=request.tier,
         enabled_only=True,
     )

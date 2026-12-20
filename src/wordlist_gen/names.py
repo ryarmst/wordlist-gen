@@ -208,50 +208,83 @@ ACTION_QUERY_PARAMS: frozenset[str] = frozenset(
 )
 
 
-def _record(weights: dict[str, float], value: str, weight: float) -> None:
+COMMON_TLDS: frozenset[str] = frozenset(
+    {
+        "com",
+        "net",
+        "org",
+        "io",
+        "co",
+        "gov",
+        "edu",
+        "app",
+        "dev",
+        "ai",
+        "uk",
+        "us",
+        "ca",
+        "de",
+        "fr",
+        "eu",
+        "au",
+        "jp",
+        "nl",
+        "ch",
+        "se",
+        "in",
+        "info",
+        "biz",
+        "me",
+        "tv",
+        "cloud",
+        "tech",
+        "xyz",
+        "online",
+        "site",
+        "store",
+        "local",
+        "internal",
+        "corp",
+        "lan",
+        "intranet",
+    }
+)
+
+
+def _record(
+    weights: dict[str, tuple[float, dict[str, object]]],
+    value: str,
+    weight: float,
+    meta: dict[str, object] | None = None,
+) -> None:
     if not value:
         return
     prev = weights.get(value)
-    if prev is None or weight > prev:
-        weights[value] = weight
+    if prev is None or weight > prev[0]:
+        weights[value] = (weight, dict(meta) if meta else {})
 
 
-def _extract_tokens_from_input(raw: str) -> list[str]:
-    """Extract normalized tokens from a plain name, hostname, or URL."""
+def _parse_domain_host(raw: str) -> list[str] | None:
+    """If raw looks like a domain/URL (e.g. 'app.acme.com' or 'https://acme.com/'), return lowercase host labels."""
     text = raw.strip()
-    if not text:
-        return []
+    if not text or " " in text:
+        return None
     if "://" in text:
         parsed = urlsplit(text)
-        host = parsed.hostname or ""
-        text = host or text
-    # Strip trailing/leading slashes or TLD noise if it looks like a hostname
-    if "." in text and " " not in text and "/" not in text:
-        host_parts = [p for p in text.lower().split(".") if p]
-        if len(host_parts) >= 2 and host_parts[-1] in {
-            "com",
-            "net",
-            "org",
-            "io",
-            "co",
-            "gov",
-            "edu",
-            "app",
-            "dev",
-            "ai",
-            "local",
-            "internal",
-            "corp",
-            "lan",
-        }:
-            host_parts = host_parts[:-1]
-        if host_parts and host_parts[0] == "www" and len(host_parts) > 1:
-            host_parts = host_parts[1:]
-        tokens: list[str] = []
-        for part in host_parts:
-            tokens.extend(tokenize_identifier(part))
-        return tokens
-    return tokenize_identifier(text)
+        host = (parsed.hostname or "").strip(".").lower()
+    else:
+        # Strip path/port if user passed 'acme.com/login' or 'acme.com:8443'
+        host = text.split("/", 1)[0].split(":", 1)[0].strip(".").lower()
+    if "." not in host:
+        return None
+    labels = [p for p in host.split(".") if p]
+    if len(labels) < 2:
+        return None
+    if not all(all(ch.isalnum() or ch == "-" for ch in lbl) for lbl in labels):
+        return None
+    if labels[-1] not in COMMON_TLDS and len(labels[-1]) != 2:
+        return None
+    return labels
 
 
 def expand_app_names(
@@ -261,21 +294,75 @@ def expand_app_names(
     case_sensitive: bool = False,
     tier: str = "small",
 ) -> list[WeightedValue]:
-    """Expand raw application/brand names into weighted slug variants."""
-    weights: dict[str, float] = {}
+    """Expand raw application names or domains into weighted slug variants.
+
+    Domain inputs (e.g. 'app.acme.com' or 'acme.com') emit both real-world
+    Fuzzuli/Nuclei backup forms (FQDN, RDN, underscored/dashed/compact host)
+    and clean core tokens (SLD, subdomain), tagging TLD-bearing forms with
+    meta={'is_domain_form': True} so non-path contexts can filter them cleanly.
+    """
+    weights: dict[str, tuple[float, dict[str, object]]] = {}
 
     for idx, raw in enumerate(raw_names):
         cleaned = raw.strip()
         if not cleaned:
             continue
-        # Slight preference for earlier user-supplied names
         order_factor = max(0.82, 1.0 - idx * 0.03)
 
         if exact:
             _record(weights, cleaned, round(1.0 * order_factor, 4))
             continue
 
-        tokens = _extract_tokens_from_input(cleaned)
+        domain_labels = _parse_domain_host(cleaned)
+        if domain_labels is not None:
+            fqdn = ".".join(domain_labels)
+            non_www = domain_labels[1:] if (domain_labels[0] == "www" and len(domain_labels) >= 3) else domain_labels
+            # Detect multi-part ccTLD like co.uk / com.au
+            if len(non_www) >= 3 and len(non_www[-1]) == 2 and non_www[-2] in {"co", "com", "org", "net", "gov", "edu"}:
+                tld_len = 2
+            else:
+                tld_len = 1
+            rdn_labels = non_www[-(tld_len + 1) :] if len(non_www) > tld_len else non_www
+            rdn = ".".join(rdn_labels)
+            sld = rdn_labels[0]
+            sub_labels = non_www[: -(tld_len + 1)]
+
+            dom_meta = {"is_domain_form": True}
+            # 1. Full FQDN & RDN (e.g. app.acme.com, acme.com) — #1 real-world archive convention
+            _record(weights, fqdn, round(1.00 * order_factor, 4), dom_meta)
+            if rdn != fqdn:
+                _record(weights, rdn, round(0.96 * order_factor, 4), dom_meta)
+            # 2. Core domain brand / SLD & subdomain (non-domain-form so usable in ALL contexts)
+            _record(weights, sld, round(0.98 * order_factor, 4))
+            for sub in sub_labels:
+                if len(sub) >= 2 and sub not in NOISE_TOKENS:
+                    _record(weights, sub, round(0.92 * order_factor, 4))
+            # 3. Subdomain + SLD compound (e.g. app-acme, app_acme)
+            if sub_labels:
+                core_parts = [*sub_labels, sld]
+                _record(weights, "-".join(core_parts), round(0.88 * order_factor, 4))
+                _record(weights, "_".join(core_parts), round(0.84 * order_factor, 4))
+                _record(weights, "".join(core_parts), round(0.82 * order_factor, 4))
+            # 4. Fuzzuli-style dot-replaced & dot-stripped domain forms (acme_com, acme-com, acmecom)
+            _record(weights, rdn.replace(".", "_"), round(0.90 * order_factor, 4), dom_meta)
+            _record(weights, rdn.replace(".", "-"), round(0.88 * order_factor, 4), dom_meta)
+            _record(weights, rdn.replace(".", ""), round(0.84 * order_factor, 4), dom_meta)
+            if fqdn != rdn:
+                _record(weights, fqdn.replace(".", "_"), round(0.86 * order_factor, 4), dom_meta)
+                _record(weights, fqdn.replace(".", "-"), round(0.84 * order_factor, 4), dom_meta)
+                if tier != "small":
+                    _record(weights, fqdn.replace(".", ""), round(0.78 * order_factor, 4), dom_meta)
+            # Also split hyphenated SLD (e.g. acme-corp.com -> acme, acmecorp)
+            sld_tokens = tokenize_identifier(sld)
+            if len(sld_tokens) >= 2:
+                _record(weights, "".join(sld_tokens), round(0.86 * order_factor, 4))
+                _record(weights, "_".join(sld_tokens), round(0.84 * order_factor, 4))
+                for tok in sld_tokens:
+                    if len(tok) >= 2 and tok not in NOISE_TOKENS and tok not in GENERIC_APP_SUFFIXES:
+                        _record(weights, tok, round(0.82 * order_factor, 4))
+            continue
+
+        tokens = tokenize_identifier(cleaned)
         if not tokens:
             continue
 
@@ -352,8 +439,8 @@ def expand_app_names(
             _record(weights, pascal, round(0.72 * order_factor, 4))
             _record(weights, camel, round(0.66 * order_factor, 4))
 
-    ordered = sorted(weights.items(), key=lambda kv: (-kv[1], kv[0]))
-    return [WeightedValue(value=v, weight=w) for v, w in ordered]
+    ordered = sorted(weights.items(), key=lambda kv: (-kv[1][0], kv[0]))
+    return [WeightedValue(value=v, weight=wm[0], meta=wm[1]) for v, wm in ordered]
 
 
 def expand_domain_objects(
@@ -367,7 +454,7 @@ def expand_domain_objects(
     Templates apply casing and pluralization modifiers ({obj|snake}, {obj|pascal},
     {obj|plural|kebab}), so each canonical object phrase is stored cleanly once.
     """
-    weights: dict[str, float] = {}
+    weights: dict[str, tuple[float, dict[str, object]]] = {}
 
     for idx, raw in enumerate(raw_objects):
         cleaned = raw.strip()
@@ -379,7 +466,15 @@ def expand_domain_objects(
             _record(weights, cleaned, round(1.0 * order_factor, 4))
             continue
 
-        tokens = tokenize_identifier(cleaned)
+        # If a domain like acme.com was passed as an object fallback, strip TLD cleanly
+        dom_labels = _parse_domain_host(cleaned)
+        if dom_labels is not None:
+            core = [lbl for lbl in dom_labels[:-1] if lbl != "www"]
+            tokens = []
+            for lbl in core:
+                tokens.extend(tokenize_identifier(lbl))
+        else:
+            tokens = tokenize_identifier(cleaned)
         if not tokens:
             continue
 
@@ -398,8 +493,8 @@ def expand_domain_objects(
                     if len(s_tok) >= 3 and s_tok not in NOISE_TOKENS:
                         _record(weights, s_tok, round(0.62 * order_factor, 4))
 
-    ordered = sorted(weights.items(), key=lambda kv: (-kv[1], kv[0]))
-    return [WeightedValue(value=v, weight=w) for v, w in ordered]
+    ordered = sorted(weights.items(), key=lambda kv: (-kv[1][0], kv[0]))
+    return [WeightedValue(value=v, weight=wm[0], meta=wm[1]) for v, wm in ordered]
 
 
 def _split_filename(filename: str) -> tuple[str, str]:

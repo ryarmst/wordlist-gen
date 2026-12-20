@@ -54,7 +54,8 @@ CREATE TABLE IF NOT EXISTS patterns (
     source          TEXT NOT NULL DEFAULT 'builtin',
     enabled         INTEGER NOT NULL DEFAULT 1,
     description     TEXT NOT NULL DEFAULT '',
-    example         TEXT NOT NULL DEFAULT ''
+    example         TEXT NOT NULL DEFAULT '',
+    tags_json       TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE TABLE IF NOT EXISTS pattern_tech (
@@ -134,6 +135,17 @@ class PatternDB:
         self.conn = sqlite3.connect(str(self.db_path))
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA_SQL)
+        self._migrate_schema()
+
+    def _migrate_schema(self) -> None:
+        cols = {
+            r["name"] for r in self.conn.execute("PRAGMA table_info(patterns)").fetchall()
+        }
+        if "tags_json" not in cols:
+            with self.conn:
+                self.conn.execute(
+                    "ALTER TABLE patterns ADD COLUMN tags_json TEXT NOT NULL DEFAULT '[]'"
+                )
 
     def close(self) -> None:
         self.conn.close()
@@ -272,10 +284,11 @@ class PatternDB:
                         if existing is not None
                         else (1 if item.get("enabled", True) else 0)
                     )
+                    tags = sorted({str(t).strip().lower() for t in item.get("tags", []) if str(t).strip()})
                     self.conn.execute(
                         """
-                        INSERT INTO patterns (id, context, category, style, template, base_weight, min_tier, source, enabled, description, example)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, 'builtin', ?, ?, ?)
+                        INSERT INTO patterns (id, context, category, style, template, base_weight, min_tier, source, enabled, description, example, tags_json)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, 'builtin', ?, ?, ?, ?)
                         ON CONFLICT(id) DO UPDATE SET
                             context = excluded.context,
                             category = excluded.category,
@@ -285,7 +298,8 @@ class PatternDB:
                             min_tier = excluded.min_tier,
                             enabled = excluded.enabled,
                             description = excluded.description,
-                            example = excluded.example
+                            example = excluded.example,
+                            tags_json = excluded.tags_json
                         """,
                         (
                             pid,
@@ -298,6 +312,7 @@ class PatternDB:
                             enabled,
                             str(item.get("description", "")),
                             str(item.get("example", "")),
+                            json.dumps(tags),
                         ),
                     )
                     self.conn.execute("DELETE FROM pattern_tech WHERE pattern_id = ?", (pid,))
@@ -478,6 +493,7 @@ class PatternDB:
         contexts: list[str] | None = None,
         techs: set[str] | None = None,
         categories: list[str] | None = None,
+        tags: list[str] | None = None,
         tier: str | None = None,
         enabled_only: bool = False,
         search: str | None = None,
@@ -541,8 +557,12 @@ class PatternDB:
                 (ptr["tech_slug"], float(ptr["weight_boost"]))
             )
 
+        wanted_tags = {t.strip().lower() for t in (tags or []) if t.strip()}
         records: list[PatternRecord] = []
         for r in rows:
+            row_tags = tuple(json.loads(r["tags_json"] or "[]"))
+            if wanted_tags and not (wanted_tags & set(row_tags)):
+                continue
             records.append(
                 PatternRecord(
                     id=r["id"],
@@ -557,6 +577,7 @@ class PatternDB:
                     description=r["description"],
                     example=r["example"],
                     techs=tuple(techs_by_pid.get(r["id"], [("universal", 1.0)])),
+                    tags=row_tags,
                     times_generated=int(r["times_generated"]),
                     times_tested=int(r["times_tested"]),
                     true_positives=int(r["true_positives"]),
@@ -587,6 +608,7 @@ class PatternDB:
         min_tier: str = "small",
         description: str = "",
         example: str = "",
+        tags: list[str] | None = None,
     ) -> list[str]:
         """Validate and insert/update a user-defined pattern. Returns list of validation errors (empty on success)."""
         errors: list[str] = []
@@ -613,11 +635,12 @@ class PatternDB:
         if errors:
             return errors
 
+        clean_tags = sorted({t.strip().lower() for t in (tags or []) if t.strip()})
         with self.conn:
             self.conn.execute(
                 """
-                INSERT INTO patterns (id, context, category, style, template, base_weight, min_tier, source, enabled, description, example)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 'user', 1, ?, ?)
+                INSERT INTO patterns (id, context, category, style, template, base_weight, min_tier, source, enabled, description, example, tags_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'user', 1, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     context = excluded.context,
                     category = excluded.category,
@@ -628,7 +651,8 @@ class PatternDB:
                     source = 'user',
                     enabled = 1,
                     description = excluded.description,
-                    example = excluded.example
+                    example = excluded.example,
+                    tags_json = excluded.tags_json
                 """,
                 (
                     pattern_id.strip(),
@@ -640,6 +664,7 @@ class PatternDB:
                     min_tier,
                     description.strip(),
                     example.strip(),
+                    json.dumps(clean_tags),
                 ),
             )
             self.conn.execute("DELETE FROM pattern_tech WHERE pattern_id = ?", (pattern_id.strip(),))

@@ -7,10 +7,11 @@
       "category": "archive",
       "style": "any",
       "template": "{name}.{archive_ext}",
-      "base_weight": 0.98,
+      "base_weight": 0.99,
       "min_tier": "small",
-      "description": "Direct source/deployment archive named after app",
-      "example": "someapp.zip"
+      "tags": ["quick"],
+      "description": "Direct source/deployment archive named after app or domain",
+      "example": "acme.com.zip"
     },
     {
       "id": "path.backup.direct",
@@ -20,7 +21,8 @@
       "template": "{name}.{bak_ext}",
       "base_weight": 0.96,
       "min_tier": "small",
-      "description": "Direct backup file named after app",
+      "tags": ["quick"],
+      "description": "Direct backup file named after app or domain",
       "example": "someapp.bak"
     },
     {
@@ -29,10 +31,35 @@
       "category": "database",
       "style": "any",
       "template": "{name}.{db_ext}",
+      "base_weight": 0.98,
+      "min_tier": "small",
+      "tags": ["quick"],
+      "description": "Database dump named after app or domain",
+      "example": "acme.com.sql.gz"
+    },
+    {
+      "id": "path.archive.backup_suffix",
+      "context": "path",
+      "category": "archive",
+      "style": "any",
+      "template": "{name}{sep:file}backup.{archive_ext}",
       "base_weight": 0.95,
       "min_tier": "small",
-      "description": "Database dump named after app",
-      "example": "someapp.sql.gz"
+      "tags": ["quick"],
+      "description": "App/domain archive with _backup/-backup suffix (Fuzzuli/H1 top hit)",
+      "example": "someapp_backup.zip"
+    },
+    {
+      "id": "path.archive.backup_prefix",
+      "context": "path",
+      "category": "archive",
+      "style": "any",
+      "template": "backup{sep:file}{name}.{archive_ext}",
+      "base_weight": 0.93,
+      "min_tier": "small",
+      "tags": ["quick"],
+      "description": "Archive prefixed with backup_/backup- (Fuzzuli/H1 top hit)",
+      "example": "backup_someapp.tar.gz"
     },
     {
       "id": "path.db.suffix",
@@ -40,10 +67,23 @@
       "category": "database",
       "style": "any",
       "template": "{name}{sep:file}db.{db_ext}",
-      "base_weight": 0.92,
+      "base_weight": 0.94,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "App database dump with -db/_db suffix",
       "example": "someapp_db.sql"
+    },
+    {
+      "id": "path.db.prefix",
+      "context": "path",
+      "category": "database",
+      "style": "any",
+      "template": "db{sep:file}{name}.{db_ext}",
+      "base_weight": 0.91,
+      "min_tier": "small",
+      "tags": ["quick"],
+      "description": "App database dump prefixed with db_/db-",
+      "example": "db_someapp.sql.gz"
     },
     {
       "id": "path.db.dump_suffix",
@@ -64,6 +104,7 @@
       "template": "{name}{sep:file}{date:year}.{archive_ext}",
       "base_weight": 0.90,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Year-stamped app archive",
       "example": "someapp-2026.zip"
     },
@@ -150,8 +191,9 @@
       "category": "archive",
       "style": "any",
       "template": "{backup_dir}/{name}.{archive_ext}",
-      "base_weight": 0.90,
+      "base_weight": 0.92,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "App archive inside common backup directory",
       "example": "backups/someapp.tar.gz"
     },
@@ -207,6 +249,7 @@
       "template": "{name}{sep:file}config.{config_ext}",
       "base_weight": 0.91,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "App config file with -config/_config suffix",
       "example": "someapp-config.json"
     },
@@ -227,10 +270,23 @@
       "category": "config",
       "style": "any",
       "template": ".env.{name}",
+      "base_weight": 0.94,
+      "min_tier": "small",
+      "tags": ["quick"],
+      "description": "Dotenv override named after app or domain",
+      "example": ".env.someapp"
+    },
+    {
+      "id": "path.config.env_ext",
+      "context": "path",
+      "category": "config",
+      "style": "any",
+      "template": "{name}.env",
       "base_weight": 0.92,
       "min_tier": "small",
-      "description": "Dotenv override named after app",
-      "example": ".env.someapp"
+      "tags": ["quick"],
+      "description": "Target-named .env file (frequent H1 secret exposure)",
+      "example": "someapp.env"
     },
     {
       "id": "path.config.backup",
@@ -251,6 +307,7 @@
       "template": "{name}{sep:file}{env}",
       "base_weight": 0.91,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Environment/staging clone path",
       "example": "someapp-staging"
     },
@@ -286,6 +343,18 @@
       "min_tier": "small",
       "description": "Copy/versioned app directory or route",
       "example": "someapp_v2"
+    },
+    {
+      "id": "path.logs.exact",
+      "context": "path",
+      "category": "logs",
+      "style": "any",
+      "template": "{name}.log",
+      "base_weight": 0.90,
+      "min_tier": "small",
+      "tags": ["quick"],
+      "description": "Direct application or domain log file",
+      "example": "someapp.log"
     },
     {
       "id": "path.logs.direct",

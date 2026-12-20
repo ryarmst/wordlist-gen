@@ -9,6 +9,7 @@
       "template": "api/{obj|plural|kebab}",
       "base_weight": 0.99,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "REST collection endpoint for domain object",
       "example": "api/apples"
     },
@@ -20,6 +21,7 @@
       "template": "api/{api_ver}/{obj|plural|kebab}",
       "base_weight": 0.97,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Versioned REST collection endpoint",
       "example": "api/v1/apples"
     },
@@ -42,6 +44,7 @@
       "template": "api/{obj|plural|kebab}/{verb:action|kebab}",
       "base_weight": 0.95,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "REST collection sub-action endpoint",
       "example": "api/apples/export"
     },
@@ -75,6 +78,7 @@
       "template": "api/{verb|snake}_{obj|snake}",
       "base_weight": 0.93,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "RPC-style snake_case API route",
       "example": "api/get_apple"
     },
@@ -86,6 +90,7 @@
       "template": "api/{verb|camel}{obj|pascal}",
       "base_weight": 0.92,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "RPC-style camelCase API route",
       "example": "api/getApple"
     },
@@ -108,6 +113,7 @@
       "template": "admin/api/{obj|plural|kebab}",
       "base_weight": 0.91,
       "min_tier": "small",
+      "tags": ["quick"],
       "description": "Admin API collection route",
       "example": "admin/api/apples"
     },
