@@ -52,3 +52,4 @@ cd ~/projects/wordlist-gen
 - [Advanced Pentest Workflows](docs/advanced-workflows.md)
 - [Pattern DSL & Custom Patterns](docs/pattern-dsl.md)
 - [Architecture & Ranking Spec](DESIGN.md)
+- [Deterministic offline automation and manifests](docs/automation.md)

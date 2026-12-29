@@ -35,3 +35,4 @@ cd wordlist-gen
 - **[Advanced Workflows](advanced-workflows.md)** — Domain-object RPC/API fuzzing, discovered-path mutation, date windows, static list exclusion, and `ffuf` hit feedback.
 - **[Pattern DSL & Customizing](pattern-dsl.md)** — Writing and validating your own templates and slot packs.
 - **[Architecture & Ranking](architecture.md)** — How lazy best-first expansion, tech implications, and SQLite telemetry work.
+- **[Offline Automation](automation.md)** — Explicit inputs, reproducible source-pack generation, and manifests for external callers.

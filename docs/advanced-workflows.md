@@ -95,6 +95,11 @@ You can also sync extra tech extensions and AEM selectors from `~/projects/wordl
 ```
 
 ### Empirical Pattern Weight Tuning (`ffuf` + `wordlist-eval`)
+
+**Deprecated compatibility workflow.** New integrations should keep scanner results
+and confirmation outside this repository and use [offline automation](automation.md).
+The commands below remain available for existing local workflows; automation does
+not read their telemetry. Scanner matches alone do not establish confirmed findings.
 Emit a `.jsonl` provenance file alongside your wordlist so real findings feed back into `pattern_telemetry` and organically boost patterns that actually hit in your engagements:
 
 ```bash
