@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from wordlist_gen import __version__
+from wordlist_gen.automation import generate_automation
 from wordlist_gen.db import (
     PatternDB,
     get_default_db_path,
@@ -43,6 +44,13 @@ def _split_csv_list(items: list[str] | None) -> list[str]:
             if s:
                 out.append(s)
     return out
+
+
+def _add_automation_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--automation", action="store_true", help="Generate from source packs in memory, ignoring user DB, telemetry and WORDLIST_GEN_HOME")
+    parser.add_argument("--reference-date", help="Explicit YYYY-MM-DD reference date (required with --automation)")
+    parser.add_argument("--patterns-dir", help="Explicit pattern pack directory for automation (default: packaged patterns)")
+    parser.add_argument("--manifest", help="Write a versioned JSON manifest (requires --automation)")
 
 
 def _add_generation_args(parser: argparse.ArgumentParser) -> None:
@@ -211,8 +219,11 @@ def _request_from_args(args: argparse.Namespace) -> GenerationRequest:
     )
 
 
-def _cmd_generate(db: PatternDB, args: argparse.Namespace) -> int:
+def _cmd_generate(db: PatternDB | None, args: argparse.Namespace) -> int:
     req = _request_from_args(args)
+    if args.automation:
+        return generate_automation(req, args)
+    assert db is not None
     res = generate_wordlist(db, req)
 
     if args.output:
@@ -323,7 +334,7 @@ def _cmd_names(db: PatternDB, args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_quick(db: PatternDB, args: argparse.Namespace) -> int:
+def _cmd_quick(db: PatternDB | None, args: argparse.Namespace) -> int:
     """Single-word / single-domain high-yield bounty pattern generator."""
     words = _split_csv_list(args.targets)
     contexts = [c.lower() for c in _split_csv_list(args.context)] or ["path"]
@@ -347,6 +358,9 @@ def _cmd_quick(db: PatternDB, args: argparse.Namespace) -> int:
         exclude_files=exclude_files,
         with_leading_slash=args.with_leading_slash,
     )
+    if args.automation:
+        return generate_automation(req, args)
+    assert db is not None
     res = generate_wordlist(db, req)
 
     if args.preview:
@@ -556,6 +570,7 @@ def _cmd_tech(db: PatternDB, _: argparse.Namespace) -> int:
 
 
 def _cmd_feedback(db: PatternDB, args: argparse.Namespace) -> int:
+    print("WARNING: feedback ingest is deprecated; keep scanner results in the caller. Automation uses source-pack weights only.", file=sys.stderr)
     prov = Path(args.provenance).expanduser()
     ffuf_p = Path(args.ffuf).expanduser() if args.ffuf else None
     hits_p = Path(args.hits).expanduser() if args.hits else None
@@ -612,6 +627,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_quick.add_argument("--format", choices=("txt", "jsonl"), default="txt")
     p_quick.add_argument("--preview", action="store_true", help="Print ranked table with scores and pattern IDs")
     p_quick.add_argument("--top", type=int, default=40, help="Rows shown with --preview (default: 40)")
+    _add_automation_args(p_quick)
 
     # ui
     p_ui = sub.add_parser("ui", help="Launch interactive curses TUI (default when run with no arguments)")
@@ -623,6 +639,7 @@ def build_parser() -> argparse.ArgumentParser:
     # generate
     p_gen = sub.add_parser("generate", aliases=["gen"], help="Generate target-specific wordlist to stdout or file")
     _add_generation_args(p_gen)
+    _add_automation_args(p_gen)
     p_gen.add_argument("-o", "--output", default=None, help="Output file path (default: stdout)")
     p_gen.add_argument(
         "--format",
@@ -691,7 +708,7 @@ def build_parser() -> argparse.ArgumentParser:
     pat_sub.add_parser("validate", help="Validate all pattern templates, slots, and technology links")
 
     # feedback
-    p_fb = sub.add_parser("feedback", help="Ingest real hits to tune pattern telemetry weights")
+    p_fb = sub.add_parser("feedback", help="Deprecated: legacy scanner feedback ingestion (excluded from automation)")
     fb_sub = p_fb.add_subparsers(dest="fb_action", required=True)
     p_ing = fb_sub.add_parser("ingest", help="Ingest ffuf JSON or plain hit list against JSONL provenance")
     p_ing.add_argument("--provenance", required=True, help="JSONL file generated via `generate --format jsonl`")
@@ -707,6 +724,15 @@ def main(argv: list[str] | None = None) -> int:
     db_path = Path(args.db).expanduser() if args.db else None
 
     try:
+        if getattr(args, "automation", False):
+            if args.db:
+                raise ValueError("--automation uses source packs, not --db")
+            # No persistent database is opened, even on invalid automation inputs.
+            if args.command in ("quick", "q"):
+                return _cmd_quick(None, args)
+            return _cmd_generate(None, args)
+        if args.command in ("generate", "gen", "quick", "q") and any(getattr(args, field, None) for field in ("manifest", "reference_date", "patterns_dir")):
+            raise ValueError("--manifest, --reference-date and --patterns-dir require --automation")
         with PatternDB(db_path) as db:
             db.ensure_initialized()
 
@@ -730,7 +756,7 @@ def main(argv: list[str] | None = None) -> int:
                 return _cmd_patterns(db, args)
             if args.command == "feedback":
                 return _cmd_feedback(db, args)
-    except (FileNotFoundError, ValueError) as exc:
+    except (OSError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 

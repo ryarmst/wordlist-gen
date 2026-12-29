@@ -90,7 +90,7 @@ def _load_exclude_set(paths: list[Path]) -> set[str]:
     excluded: set[str] = set()
     for path in paths:
         if not path.is_file():
-            continue
+            raise FileNotFoundError(f"Exclude file not found: {path}")
         with path.open("r", encoding="utf-8", errors="ignore") as fh:
             for line in fh:
                 s = line.strip()
@@ -106,6 +106,7 @@ def _normalize_word(
     context: str,
     case_sensitive: bool,
     with_leading_slash: bool,
+    literal_fragments: tuple[str, ...] = (),
 ) -> str | None:
     """Apply context-specific normalization & hygiene checks. Returns None to reject."""
     word = raw.strip()
@@ -114,7 +115,12 @@ def _normalize_word(
 
     # Reject dangling separator artifacts from optional slots
     # Allow leading dot for hidden files (.env.app, .app.php.swp) and " - Copy"
-    check_str = word[1:] if word.startswith(".") else word
+    check_str = word
+    # Preserve separators inside supplied asset names; still validate template joins.
+    for fragment in sorted(set(literal_fragments), key=lambda s: (-len(s), s)):
+        if fragment:
+            check_str = check_str.replace(fragment, "literal")
+    check_str = check_str[1:] if check_str.startswith(".") else check_str
     # Allow leading dot after directory slash (e.g. admin/.export.php.swp)
     check_str = check_str.replace("/.", "/")
     if _BAD_JOIN_RE.search(check_str):
@@ -150,6 +156,16 @@ def _normalize_word(
         return word
 
     return word
+
+
+def _literal_fragments(cp: _CompiledPattern, indices: tuple[int, ...]) -> tuple[str, ...]:
+    fragments = []
+    for dimension, index in zip(cp.dimensions, indices):
+        value = dimension[index]
+        asset = value.meta.get("asset")
+        if asset:
+            fragments.extend((asset.directory, asset.filename, asset.stem))
+    return tuple(fragments)
 
 
 def _resolve_static_or_dynamic_slot(
@@ -494,6 +510,7 @@ def generate_wordlist(db: PatternDB, request: GenerationRequest) -> GenerationRe
             context=cp.record.context,
             case_sensitive=case_sensitive,
             with_leading_slash=request.with_leading_slash,
+            literal_fragments=_literal_fragments(cp, indices),
         )
         if not word:
             continue
@@ -529,6 +546,7 @@ def generate_wordlist(db: PatternDB, request: GenerationRequest) -> GenerationRe
             context=cp.record.context,
             case_sensitive=case_sensitive,
             with_leading_slash=request.with_leading_slash,
+            literal_fragments=_literal_fragments(cp, indices),
         )
         if not word or word in seen_words:
             continue

@@ -49,5 +49,6 @@ nav:
   - Quick-Hit Mode: quick-hits.md
   - TUI & CLI Reference: tui-and-cli.md
   - Advanced Workflows: advanced-workflows.md
+  - Offline Automation: automation.md
   - Pattern DSL & Customizing: pattern-dsl.md
   - Architecture & Ranking: architecture.md
